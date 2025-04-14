@@ -154,6 +154,7 @@
     <ClInclude Include="house1.h" />
     <ClInclude Include="land.h" />
     <ClInclude Include="moon.h" />
+    <ClInclude Include="Objects.h" />
     <ClInclude Include="perlin.h" />
     <ClInclude Include="sphere.h" />
     <ClInclude Include="SunTest.h" />

@@ -19,7 +19,7 @@ public:
         texture = setup_texture("Textures/ground_texture.jpg");
 
 
-        generateTerrain(128, 4.0f); // gridSize, noise scale
+        generateTerrain(128, 4.0f, vertices, indices); // gridSize, noise scale
 
         vertexCount = static_cast<int>(indices.size());
 
@@ -80,7 +80,11 @@ public:
     }
 
 private:
-    void generateTerrain(int gridSize, float noiseScale) {
+    void generateTerrain(int gridSize, float noiseScale, 
+        std::vector<Vertex> vertices, 
+        std::vector<unsigned int> indices) 
+    {
+
         siv::PerlinNoise perlin(42); // seed
 
         vertices.clear();

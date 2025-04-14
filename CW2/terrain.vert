@@ -8,11 +8,13 @@ layout (location = 3) in vec2 vText;
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
+uniform mat4 projectedLightSpaceMatrix;
 
 out vec3 FragPosWorldSpace;
 out vec3 nor;
 out vec2 TextCoord;
 out vec3 col;
+out vec4 FragPosProjectedLightSpaceMatrix;
 
 void main()
 {
@@ -22,4 +24,5 @@ void main()
     gl_Position = projection * view * model * vPos;
     TextCoord = vText;
     col = vCol;
+    FragPosProjectedLightSpaceMatrix = projectedLightSpaceMatrix * model * vPos;
 }

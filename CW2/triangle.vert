@@ -14,7 +14,7 @@ out vec3 FragPosWorldSpace;
 out vec3 nor;
 out vec2 TextCoord;
 out vec3 col;
-out vec4 FragPosProjectedLightSpaceMatrix;
+//out vec4 FragPosProjectedLightSpaceMatrix;
 
 void main()
 {

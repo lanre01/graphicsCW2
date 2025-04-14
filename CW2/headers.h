@@ -33,7 +33,7 @@ GLuint VAOs[NUM_VAOS];
 #define SH_MAP_WIDTH 2048
 #define SH_MAP_HEIGHT 2048
 
-#define NEAR_POINT 0.1f
+#define NEAR_POINT .1f
 #define FAR_POINT 10000.f
 
 
