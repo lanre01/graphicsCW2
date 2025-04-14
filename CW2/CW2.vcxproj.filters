@@ -127,5 +127,11 @@
     <None Include="temp.frag">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="house.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="house.frag">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -13,40 +13,27 @@
 #include <iostream>
 
 #include "headers.h"
-#include "Objects.h"
 
-
-void generateTerrain(int gridSize, float noiseScale,
-    std::vector<Vertex>& vertices,
-    std::vector<unsigned int>& indices);
 
 void generateDepthMap(unsigned int shadowShaderProgram, ShadowStruct
     shadow, glm::mat4 projectedLightSpaceMatrix);
 
-void renderWithShadow(unsigned int houseProgram, unsigned int terrainProgram,
-    ShadowStruct shadow, unsigned int houseTexture, unsigned int terrainTexture,
-    glm::mat4 projectedLightSpaceMatrix);
-void self_study82(std::vector<Vertex>& gl_vertices);
-// Load the different obj files and utilites
-
-#include "house1.h"
+//#include "house1.h"
 #include "desert.h"
 #include "sphere.h"
-#include "moon.h"
-#include "terrain.h"
+//#include "moon.h"
+//#include "terrain.h"
 #include "land.h"
 #include "perlin.h"
 #include "SunTest.h"
+#include "Objects.h"
 
-PTerrain* p = nullptr;
-House* house = nullptr;
-ShadowStruct shadow ;
-GLuint shadow_program;
 
-std::vector<Vertex> terrainVertices;
-std::vector<unsigned int> indices;
-std::vector<Vertex> houseVertices;
-std::vector<Vertex> landVertices;
+
+
+std::vector<Objects> objs;
+
+
 
 
 int main() {
@@ -69,89 +56,51 @@ int main() {
     MoveAndOrientCamera(Camera, glm::vec3(0, 0, 0), cam_dist, 0.f, 0.f);
 
     Sun.init(
-        glm::vec3(0.0f, -500.0f, -5000.0f),
-        glm::vec3(0.0f, 1.f, -1.f),
+        glm::vec3(2.f, 6.f, 7.f),
+        glm::vec3(0.1f, -0.81f, -0.61f),
         glm::vec3(.0f, .0f, 1.0f)
     );
 
+    glm::mat4 view;
+    glm::mat4 projection;
+
+    House h = House(view, projection, Camera, Sun);
+    Terrain t = Terrain(view, projection, Camera, Sun);
+    Moon m = Moon(view, projection, Camera, Sun);
+
+    GLuint shadow_program = CompileShader("shadow.vert", "shadow.frag");
     
-
-    shadow_program = CompileShader("shadow.vert", "shadow.frag");
-    GLuint terrainProgram = CompileShader("terrain.vert", "terrain.frag");
-    GLuint terrainTexture = setup_texture("Textures/ground_texture.jpg");
-    GLuint houseProgram = CompileShader("terrain.vert", "terrain.frag");
-    GLuint houseTexture = setup_texture("objs/single-room-building/textures/room.jpeg");
-
-    GLuint landProgram = CompileShader("terrain.vert", "terrain.frag");
-    GLuint landTexture = setup_texture("objs/rocky-terrain/textures/rocky_texture.png");
+    ShadowStruct shadow = setup_shadowmap(SH_MAP_WIDTH, SH_MAP_HEIGHT);
     
-    generateTerrain(128, 4.0f, terrainVertices, indices);
-    self_study8(houseVertices);
-    self_study82(landVertices);
+    h.setShadowTexture(shadow.Texture);
+    t.setShadowTexture(shadow.Texture);
+    m.setShadowTexture(shadow.Texture);
 
+    h.init();
+    t.init();
+    m.init();
 
-
-    glCreateBuffers(NUM_BUFFERS, Buffers);
-    glGenVertexArrays(NUM_VAOS, VAOs);
-
-    //Terrain
-    /*glNamedBufferStorage(Buffers[1], terrainVertices.size() * sizeof(Vertex), terrainVertices.data(), 0);
-    glBindBuffer(GL_ARRAY_BUFFER, Buffers[1]);
-    glBindVertexArray(VAOs[1]);
-
-    glNamedBufferStorage(Buffers[2], indices.size() * sizeof(unsigned int), indices.data(), 0);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, Buffers[2]);
-
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0); // position
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float))); // color
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(7 * sizeof(float))); // normal
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(10 * sizeof(float))); // texCoord
-    glEnableVertexAttribArray(3);*/
-
-
-    // house
-    glNamedBufferStorage(Buffers[0], houseVertices.size() * sizeof(Vertex), houseVertices.data(), 0);
-    glBindVertexArray(VAOs[0]);
-    glBindBuffer(GL_ARRAY_BUFFER, Buffers[0]);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float)));//color
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(7 * sizeof(float)));//normal
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(10 * sizeof(float)));//texture
-    glEnableVertexAttribArray(3);
-
-
-    //land
-    glNamedBufferStorage(Buffers[3], landVertices.size() * sizeof(Vertex), landVertices.data(), 0);
-
-    glBindVertexArray(VAOs[3]);
-    glBindBuffer(GL_ARRAY_BUFFER, Buffers[3]);
-    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float)));//color
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(7 * sizeof(float)));//normal
-    glEnableVertexAttribArray(2);
-    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(10 * sizeof(float)));//texture
-    glEnableVertexAttribArray(3);
-
-    glBindVertexArray(0);
-
+    objs.push_back(h);
+    objs.push_back(t);
+    objs.push_back(m);
 
     glEnable(GL_DEPTH_TEST);
    
 
-    shadow = setup_shadowmap(SH_MAP_WIDTH, SH_MAP_HEIGHT);
     
+
+
 
     while (!glfwWindowShouldClose(window))
     {
-        //float near_plane = 1.0f, far_plane = 70.5f;
+        static const GLfloat bgd[] = { 0.02f, 0.02f, 0.05f, 1.0f };
+        //static const GLfloat bgd[] = { 0.8f, 0.8f, 0.8f, 1.0f };
+        glClearBufferfv(GL_COLOR, 0, bgd);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        view = glm::lookAt(Camera.Position, Camera.Position + Camera.Front, Camera.Up);
+        projection = glm::perspective(glm::radians(90.f), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
+
+
         glm::mat4 lightProjection = glm::ortho(-1000.0f, 1000.0f, -1000.0f, 1000.0f,
             NEAR_POINT, FAR_POINT);
         glm::mat4 lightView = glm::lookAt(lightPos, lightPos + lightDirection,
@@ -159,10 +108,17 @@ int main() {
         glm::mat4 projectedLightSpaceMatrix = lightProjection * lightView;
         
         generateDepthMap(shadow_program, shadow, projectedLightSpaceMatrix);
-        //saveShadowMapToBitmap(shadow.Texture, SH_MAP_HEIGHT, SH_MAP_HEIGHT);
-        //break;
-        renderWithShadow(houseProgram, landProgram, shadow, houseTexture, landTexture, projectedLightSpaceMatrix);
-        
+
+
+        glViewport(0, 0, WIDTH, HEIGHT);
+        glClearBufferfv(GL_COLOR, 0, bgd);
+        glClear(GL_DEPTH_BUFFER_BIT);
+
+
+        h.renderloop(projectedLightSpaceMatrix);
+        t.renderloop(projectedLightSpaceMatrix);
+        m.renderloop(projectedLightSpaceMatrix);
+
         glfwSwapBuffers(window);
         glfwPollEvents();
         processKeyboard(window);
@@ -173,129 +129,6 @@ int main() {
     return 0;
 }
 
-void renderWithShadow(unsigned int houseProgram, unsigned int landProgram, 
-    ShadowStruct shadow, unsigned int houseTexture, unsigned int landTexture,
-    glm::mat4 projectedLightSpaceMatrix)
-{
-    glViewport(0, 0, WIDTH, HEIGHT);
-
-    static const GLfloat bgd[] = { 0.8f, 0.8f, 0.8f, 1.0f };
-    glClearBufferfv(GL_COLOR, 0, bgd);
-    glClear(GL_DEPTH_BUFFER_BIT);
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-
-    glm::mat4 view = glm::lookAt(Camera.Position, Camera.Position + Camera.Front, Camera.Up);
-    glm::mat4 projection = glm::perspective(glm::radians(45.0f), float(WIDTH) / HEIGHT, NEAR_POINT, FAR_POINT);
-
-    glm::mat4 model;
-    //land
-    model = glm::mat4(1.0f);
-    model = glm::translate(glm::mat4(1.0f), glm::vec3(0.f, -10.f, -1.f));
-    model = glm::rotate(model, glm::radians(81.8993f), glm::vec3(1.0f, 0.0f, 0.0f));
-    //model = glm::rotate(model, glm::radians(rotateY), glm::vec3(0.0f, 1.0f, 0.0f));
-    //model = glm::rotate(model, glm::radians(rotateZ), glm::vec3(0.0f, 0.0f, 1.0f));
-    model = glm::scale(model, glm::vec3(2000.f, 2000.f, 2000.f));
-    glUseProgram(landProgram);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, shadow.Texture);
-    glUniform1i(glGetUniformLocation(landProgram, "shadowMap"), 1);
-
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, landTexture);
-    glUniform1i(glGetUniformLocation(landProgram, "diffuseTexture"), 0);
-
-    glUniformMatrix4fv(glGetUniformLocation(landProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    glUniformMatrix4fv(glGetUniformLocation(landProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
-    glUniformMatrix4fv(glGetUniformLocation(landProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-    glBindVertexArray(VAOs[3]);
-    glDrawArrays(GL_TRIANGLES, 0, landVertices.size());
-
-    // Terrain
-    /*model = glm::translate(glm::mat4(1.0f), glm::vec3(0.f, -10.f, -1.f));
-    model = glm::scale(model, glm::vec3(20.f, 1.f, 20.f));
-    glUseProgram(terrainProgram);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, shadow.Texture);
-    glUniform1i(glGetUniformLocation(terrainProgram, "shadowMap"), 1);
-
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, terrainTexture);
-    glUniform1i(glGetUniformLocation(terrainProgram, "diffuseTexture"), 0);
-
-    glUniformMatrix4fv(glGetUniformLocation(terrainProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    glUniformMatrix4fv(glGetUniformLocation(terrainProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
-    glUniformMatrix4fv(glGetUniformLocation(terrainProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-
-    glUniform3fv(glGetUniformLocation(terrainProgram, "lightPos"), 1, glm::value_ptr(lightPos));
-    glUniform3fv(glGetUniformLocation(terrainProgram, "camPos"), 1, glm::value_ptr(Camera.Position));
-    glUniform3fv(glGetUniformLocation(terrainProgram, "lightDirection"), 1, glm::value_ptr(lightDirection));
-    glUniform3fv(glGetUniformLocation(terrainProgram, "lightColor"), 1, glm::value_ptr(Sun.col));
-    glBindVertexArray(VAOs[1]);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);*/
-
-    //House
-
-    glUseProgram(houseProgram);
-    glActiveTexture(GL_TEXTURE1);
-    glBindTexture(GL_TEXTURE_2D, shadow.Texture);
-    glUniform1i(glGetUniformLocation(houseProgram, "shadowMap"), 1);
-
-    
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, houseTexture);
-    glUniform1i(glGetUniformLocation(houseProgram, "diffuseTexture"), 0);
-
-    glUniform3fv(glGetUniformLocation(houseProgram, "lightPos"), 1, glm::value_ptr(lightPos));
-    glUniform3fv(glGetUniformLocation(houseProgram, "camPos"), 1, glm::value_ptr(Camera.Position));
-    glUniform3fv(glGetUniformLocation(houseProgram, "lightDirection"), 1, glm::value_ptr(lightDirection));
-    glUniform3fv(glGetUniformLocation(houseProgram, "lightColor"), 1, glm::value_ptr(Sun.col));
-    model = glm::mat4(1.f);
-    model = glm::translate(model, glm::vec3(68.0f, 25.0f, -44.0f));
-    glUniformMatrix4fv(glGetUniformLocation(houseProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    glUniformMatrix4fv(glGetUniformLocation(houseProgram, "view"), 1, GL_FALSE, glm::value_ptr(view));
-    glUniformMatrix4fv(glGetUniformLocation(houseProgram, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
-
-    glUseProgram(houseProgram);
-    glBindVertexArray(VAOs[0]);
-    glDrawArrays(GL_TRIANGLES, 0, houseVertices.size());
-    glBindVertexArray(0);
-}
-
-void drawTerrainAndHouse1(GLuint shaderProgram)
-{
-    glm::mat4 model;
-    //model = glm::translate(glm::mat4(1.0f), glm::vec3(0.f, -10.f, -1.f));
-    /*model = glm::scale(model, glm::vec3(20.f, 2.f, 20.f));
-    glBindVertexArray(VAOs[1]);
-    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    //glDrawArrays(GL_TRIANGLES, 0, houseVertices.size());
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);*/
-
-
-    //land
-    model = glm::mat4(1.0f);
-    model = glm::translate(glm::mat4(1.0f), glm::vec3(0.f, -10.f, -1.f));
-    model = glm::rotate(model, glm::radians(81.8993f), glm::vec3(1.0f, 0.0f, 0.0f));
-    model = glm::scale(model, glm::vec3(2000.f, 0.5f, 2000.f));
-    glBindVertexArray(VAOs[3]);
-    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    glDrawArrays(GL_TRIANGLES, 0, landVertices.size());
-
-
-    model = glm::mat4(1.f);
-    model = glm::translate(model, glm::vec3(68.0f, 25.0f, -44.0f));
-    //model = glm::scale(model, glm::vec3(5));
-    glBindVertexArray(VAOs[0]);
-    glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-    glDrawArrays(GL_TRIANGLES, 0, houseVertices.size());
-
-    
-}
-
-
 void generateDepthMap(unsigned int shadowShaderProgram, ShadowStruct
     shadow, glm::mat4 projectedLightSpaceMatrix)
 {
@@ -305,76 +138,19 @@ void generateDepthMap(unsigned int shadowShaderProgram, ShadowStruct
     glUseProgram(shadowShaderProgram);
     glUniformMatrix4fv(glGetUniformLocation(shadowShaderProgram, "projectedLightSpaceMatrix"),
         1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
-    drawTerrainAndHouse1(shadowShaderProgram);
+    
+
+    for (auto obj : objs)
+    {
+        obj.renderDepthMap(projectedLightSpaceMatrix, shadowShaderProgram);
+    }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 }
 
 
 
-void generateTerrain(int gridSize, float noiseScale,
-    std::vector<Vertex>& vertices,
-    std::vector<unsigned int>& indices)
-{
 
-    siv::PerlinNoise perlin(42); // seed
-
-    vertices.clear();
-    indices.clear();
-
-    for (int z = 0; z <= gridSize; ++z) {
-        for (int x = 0; x <= gridSize; ++x) {
-            float xf = static_cast<float>(x) / gridSize;
-            float zf = static_cast<float>(z) / gridSize;
-
-            float height = perlin.noise2D(xf * noiseScale, zf * noiseScale) * 10.0f;
-
-            Vertex v;
-            v.position = glm::vec4((xf - 0.5f) * gridSize, height, (zf - 0.5f) * gridSize, 1.0f);
-            v.normal = glm::vec3(0, 1, 0);
-            v.color = glm::vec3(0.f, 0.f, 0.f);
-            v.texCoord = glm::vec2(xf, zf);
-
-            vertices.push_back(v);
-        }
-    }
-
-    for (int z = 0; z < gridSize; ++z) {
-        for (int x = 0; x < gridSize; ++x) {
-            int i0 = z * (gridSize + 1) + x;
-            int i1 = i0 + 1;
-            int i2 = i0 + (gridSize + 1);
-            int i3 = i2 + 1;
-
-            // First triangle
-            indices.push_back(i0);
-            indices.push_back(i2);
-            indices.push_back(i1);
-
-            // Second triangle
-            indices.push_back(i1);
-            indices.push_back(i2);
-            indices.push_back(i3);
-        }
-    }
-}
-
-void self_study82(std::vector<Vertex>& gl_vertices)
-{
-    // trying to load a file
-    const std::string MODEL_PATH = "objs/rocky-terrain/source/rocky_terrain.obj";
-    //const std::string MODEL_PATH = "objs/sandy-terrain/source/sandy_terrain.obj";
-
-    std::vector<Triangle> tris;
-    obj_parse(MODEL_PATH.c_str(), &tris);
-
-    for (const auto& tri : tris)
-    {
-        gl_vertices.push_back(tri.v1);
-        gl_vertices.push_back(tri.v2);
-        gl_vertices.push_back(tri.v3);
-    }
-}
 
 void generateThickTerrain(int gridSize, float noiseScale,
     float baseY,                // <-- The "floor" for thickness

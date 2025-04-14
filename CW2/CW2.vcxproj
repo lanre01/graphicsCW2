@@ -163,6 +163,8 @@
   <ItemGroup>
     <None Include="desert.frag" />
     <None Include="desert.vert" />
+    <None Include="house.frag" />
+    <None Include="house.vert" />
     <None Include="moon.frag" />
     <None Include="moon.vert" />
     <None Include="shadow.frag" />

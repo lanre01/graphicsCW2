@@ -11,15 +11,43 @@
       "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:Objects.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house1.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:house1.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.frag||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:moon.frag||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:moon.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.vert||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:house.vert||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\perlin.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:perlin.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.frag||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:house.frag||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.vert||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:triangle.vert||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\shadow.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.frag||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:triangle.frag||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\headers.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:headers.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\shadow.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house1.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|solutionrelative:house1.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{95D54477-8C9C-4CF2-99F3-B242F2A3C4C0}|CW2.vcxproj|C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\camera.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
@@ -46,17 +74,43 @@
         },
         {
           "DockedWidth": 208,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
+              "Title": "moon.frag",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.frag",
+              "RelativeDocumentMoniker": "moon.frag",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.frag",
+              "RelativeToolTip": "moon.frag",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-04-14T14:42:32.725Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "triangle.frag",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.frag",
+              "RelativeDocumentMoniker": "triangle.frag",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.frag",
+              "RelativeToolTip": "triangle.frag",
+              "ViewState": "AgIAAFcAAAAAAAAAAAAAAJYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-04-14T13:40:40.703Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
               "Title": "headers.h",
               "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\headers.h",
               "RelativeDocumentMoniker": "headers.h",
               "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\headers.h",
               "RelativeToolTip": "headers.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAAZAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAeAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2025-04-14T12:29:23.224Z",
               "EditorCaption": ""
@@ -69,35 +123,61 @@
               "RelativeDocumentMoniker": "CW2.cpp",
               "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\CW2.cpp",
               "RelativeToolTip": "CW2.cpp",
-              "ViewState": "AgIAAD4BAAAAAAAAAAAAAGcBAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAACEAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2025-04-14T12:28:28.805Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 12,
               "Title": "camera.h",
               "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\camera.h",
               "RelativeDocumentMoniker": "..\\include\\camera.h",
               "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\camera.h",
               "RelativeToolTip": "..\\include\\camera.h",
-              "ViewState": "AgIAADcAAAAAAAAAAAAAAEkAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2025-04-14T09:46:33.563Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 5,
+              "Title": "perlin.h",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\perlin.h",
+              "RelativeDocumentMoniker": "perlin.h",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\perlin.h",
+              "RelativeToolTip": "perlin.h",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAADUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-04-14T14:03:06.426Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
               "Title": "house1.h",
               "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house1.h",
               "RelativeDocumentMoniker": "house1.h",
               "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house1.h",
               "RelativeToolTip": "house1.h",
-              "ViewState": "AgIAAIQAAAAAAAAAAAAAALcAAAACAAAAAAAAAA==",
+              "ViewState": "AgIAABoAAAAAAAAAAAAMwG4AAAAGAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2025-04-12T10:10:38.391Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "moon.h",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.h",
+              "RelativeDocumentMoniker": "moon.h",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\moon.h",
+              "RelativeToolTip": "moon.h",
+              "ViewState": "AgIAAJwAAAAAAAAAAAAAAKYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2025-04-14T14:37:39.149Z",
               "EditorCaption": ""
             }
           ]
@@ -108,7 +188,7 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 8,
               "Title": "shadow.h",
               "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\include\\shadow.h",
               "RelativeDocumentMoniker": "..\\include\\shadow.h",
@@ -128,9 +208,48 @@
               "RelativeDocumentMoniker": "Objects.h",
               "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\Objects.h",
               "RelativeToolTip": "Objects.h",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABABAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2025-04-14T12:25:55.694Z",
+              "WhenOpened": "2025-04-14T14:42:13.287Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "triangle.vert",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.vert",
+              "RelativeDocumentMoniker": "triangle.vert",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\triangle.vert",
+              "RelativeToolTip": "triangle.vert",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-04-14T13:41:58.42Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "house.frag",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.frag",
+              "RelativeDocumentMoniker": "house.frag",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.frag",
+              "RelativeToolTip": "house.frag",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-04-14T13:40:35.711Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "house.vert",
+              "DocumentMoniker": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.vert",
+              "RelativeDocumentMoniker": "house.vert",
+              "ToolTip": "C:\\Users\\Alonso\\Code\\Computer Graphics\\CW2\\CW2\\house.vert",
+              "RelativeToolTip": "house.vert",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-04-14T13:40:24.122Z",
               "EditorCaption": ""
             }
           ]
