@@ -10,7 +10,7 @@
 #include <vector>
 #include <cstdlib>
 #include <array>  
-#include <iostream>
+#include <unordered_map>;
 
 #include "headers.h"
 
@@ -52,13 +52,13 @@ int main() {
     glDebugMessageCallback(DebugCallback, 0);
 
     InitCamera(Camera);
-    cam_dist = 604.f;// 5.f;
+    //cam_dist = 604.f;// 5.f;
     MoveAndOrientCamera(Camera, glm::vec3(0, 0, 0), cam_dist, 0.f, 0.f);
 
     Sun.init(
-        glm::vec3(2.f, 6.f, 7.f),
+        glm::vec3(1000.f, 800.f, -10000.f),
         glm::vec3(0.1f, -0.81f, -0.61f),
-        glm::vec3(.0f, .0f, 1.0f)
+        glm::vec3(1.0f, 1.0f, 1.0f)
     );
 
     glm::mat4 view;
@@ -67,22 +67,37 @@ int main() {
     House h = House(view, projection, Camera, Sun);
     Terrain t = Terrain(view, projection, Camera, Sun);
     Moon m = Moon(view, projection, Camera, Sun);
+    Tree tree = Tree(view, projection, Camera, Sun);
+
+
+    objs.push_back(h);
+    objs.push_back(t);
+    objs.push_back(m);
+    objs.push_back(tree);
 
     GLuint shadow_program = CompileShader("shadow.vert", "shadow.frag");
     
     ShadowStruct shadow = setup_shadowmap(SH_MAP_WIDTH, SH_MAP_HEIGHT);
     
+    /*for (auto& obj : objs)
+        obj.setShadowTexture(shadow.Texture);
+
+
+    for (Objects &obj : objs)
+        obj.init();
+    */
+    
     h.setShadowTexture(shadow.Texture);
     t.setShadowTexture(shadow.Texture);
     m.setShadowTexture(shadow.Texture);
+    tree.setShadowTexture(shadow.Texture);
 
     h.init();
     t.init();
     m.init();
+    tree.init();
 
-    objs.push_back(h);
-    objs.push_back(t);
-    objs.push_back(m);
+    
 
     glEnable(GL_DEPTH_TEST);
    
@@ -109,6 +124,7 @@ int main() {
         
         generateDepthMap(shadow_program, shadow, projectedLightSpaceMatrix);
 
+        //saveShadowMapToBitmap(shadow.Texture, SH_MAP_WIDTH, SH_MAP_HEIGHT);
 
         glViewport(0, 0, WIDTH, HEIGHT);
         glClearBufferfv(GL_COLOR, 0, bgd);
@@ -118,6 +134,7 @@ int main() {
         h.renderloop(projectedLightSpaceMatrix);
         t.renderloop(projectedLightSpaceMatrix);
         m.renderloop(projectedLightSpaceMatrix);
+        tree.renderloop(projectedLightSpaceMatrix);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -140,9 +157,9 @@ void generateDepthMap(unsigned int shadowShaderProgram, ShadowStruct
         1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
     
 
-    for (auto obj : objs)
+    for (int i =0; i < objs.size() ; i++)
     {
-        obj.renderDepthMap(projectedLightSpaceMatrix, shadowShaderProgram);
+        objs[i].renderDepthMap(projectedLightSpaceMatrix, shadowShaderProgram);
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 

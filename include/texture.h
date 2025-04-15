@@ -5,6 +5,7 @@
 
 GLuint setup_texture(const char* filename)
 {
+	std::cout << filename << " needed to be read" << std::endl;
 	glEnable(GL_TEXTURE_2D);
 	glEnable(GL_BLEND);
 

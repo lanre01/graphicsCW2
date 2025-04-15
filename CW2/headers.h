@@ -11,6 +11,8 @@
 #include "texture.h"
 #include "Utility.h"
 
+//#include "Util.h"
+
 
 #define DEG2RAD(n)	n*(M_PI/180)
 
@@ -148,5 +150,6 @@ void processKeyboard(GLFWwindow* window)
     if (cam_changed)
     {
         MoveAndOrientCamera(Camera, glm::vec3(0.f, 0.f, 0.f), cam_dist, x_offset, y_offset);
+        //updateCameraPosition(glm::vec3(x_offset, y_offset, cam_dist), Camera);
     }
 }

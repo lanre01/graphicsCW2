@@ -56,9 +56,6 @@
     <ClInclude Include="..\include\tiny_obj_loader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\Utility.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="house1.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -87,6 +84,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Objects.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Utility.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -131,6 +131,18 @@
       <Filter>Source Files</Filter>
     </None>
     <None Include="house.frag">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="bus.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="bus.frag">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="tree.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="tree.frag">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>

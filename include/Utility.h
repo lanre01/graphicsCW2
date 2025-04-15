@@ -12,8 +12,6 @@ struct Vertex {
     glm::vec3 color;
     glm::vec3 normal;
     glm::vec2 texCoord;
-    //glm::vec3 tangent;
-    //glm::vec3 bitangent;
 };
 
 struct Material {
@@ -42,8 +40,15 @@ std::string get_directory(const std::string& path) {
     return "";
 }
 
+struct MaterialGroup {
+    Material material;
+    std::vector<Triangle> tris;
+};
+
+
 int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
-    std::map<std::string, Material>* materials_out = nullptr) 
+    std::map<std::string, Material>* materials_out = nullptr, 
+    std::vector<MaterialGroup>* material_groups_out = nullptr)
 {
     // Get the directory path from the filename
     std::string base_dir = get_directory(filename);
@@ -55,6 +60,7 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
     std::string warn, err;
+    std::unordered_map<std::string, MaterialGroup> material_groups_map;
 
     // Load OBJ and MTL files
     bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err,
@@ -72,6 +78,8 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
         throw std::runtime_error("Failed to load OBJ file: " + filename);
     }
 
+    
+
     // Convert materials to our format
     std::map<std::string, Material> material_map;
     for (const auto& mtl : materials) {
@@ -84,7 +92,6 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
         m.diffuse_texname = mtl.diffuse_texname;
         m.normal_texname = mtl.normal_texname;
         m.specular_texname = mtl.specular_texname;
-
         material_map[mtl.name] = m;
     }
 
@@ -103,6 +110,8 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
     if (materials_out) {
         *materials_out = material_map;
     }
+
+  
 
     // For each shape
     for (const auto& shape : shapes) {
@@ -126,6 +135,7 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
             const auto& material = material_id >= 0 ?
                 material_map[materials[material_id].name] :
                 material_map.begin()->second;
+
             tri.material = material;
 
             // For each vertex of the face
@@ -175,60 +185,41 @@ int obj_parse(const std::string& filename, std::vector<Triangle>* io_tris,
                     
                 }
                 else {
-                    // combine the colors like in phong model
-                    vertex.color = material.diffuse + material.ambient + material.specular;
+                    vertex.color = material.diffuse;
                 }
 
-                // Initialize tangent space vectors
-                //vertex.tangent = glm::vec3(0.0f);
-                //vertex.bitangent = glm::vec3(0.0f);
-
-                // Assign to triangle vertices
+                
                 switch (v)
                 {
                 case 0: tri.v1 = vertex; break;
                 case 1: tri.v2 = vertex; break;
                 case 2: tri.v3 = vertex; break;
                 }
-                /*
-                if (v == 0) tri.v1 = vertex;
-                else if (v == 1) tri.v2 = vertex;
-                else if (v == 2) tri.v3 = vertex;
-                */
+
+                
+               
             }
 
-            // Calculate tangent and bitangent if texture coordinates are available
-            /*if (tri.v1.texCoord != tri.v2.texCoord && tri.v1.texCoord != tri.v3.texCoord) {
-                glm::vec3 edge1 = glm::vec3(tri.v2.position - tri.v1.position);
-                glm::vec3 edge2 = glm::vec3(tri.v3.position - tri.v1.position);
-                glm::vec2 deltaUV1 = tri.v2.texCoord - tri.v1.texCoord;
-                glm::vec2 deltaUV2 = tri.v3.texCoord - tri.v1.texCoord;
+            std::string material_name = (material_id >= 0) ?
+                materials[material_id].name : "default";
 
-                float f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);
 
-                glm::vec3 tangent;
-                tangent.x = f * (deltaUV2.y * edge1.x - deltaUV1.y * edge2.x);
-                tangent.y = f * (deltaUV2.y * edge1.y - deltaUV1.y * edge2.y);
-                tangent.z = f * (deltaUV2.y * edge1.z - deltaUV1.y * edge2.z);
-                tangent = glm::normalize(tangent);
-
-                glm::vec3 bitangent;
-                bitangent.x = f * (-deltaUV2.x * edge1.x + deltaUV1.x * edge2.x);
-                bitangent.y = f * (-deltaUV2.x * edge1.y + deltaUV1.x * edge2.y);
-                bitangent.z = f * (-deltaUV2.x * edge1.z + deltaUV1.x * edge2.z);
-                bitangent = glm::normalize(bitangent);
-
-                tri.v1.tangent = tangent;
-                tri.v2.tangent = tangent;
-                tri.v3.tangent = tangent;
-
-                tri.v1.bitangent = bitangent;
-                tri.v2.bitangent = bitangent;
-                tri.v3.bitangent = bitangent;
-            }*/
+            if (!material_groups_map.count(material_name)) {
+                MaterialGroup group;
+                group.material = material;
+                material_groups_map[material_name] = group;
+            }
+            material_groups_map[material_name].tris.push_back(tri);
 
             io_tris->push_back(tri);
             index_offset += fv;
+        }
+
+    }
+
+    if (material_groups_out) {
+        for (auto& [name, group] : material_groups_map) {
+            material_groups_out->push_back(std::move(group));
         }
     }
 

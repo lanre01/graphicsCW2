@@ -37,7 +37,7 @@ struct SCamera
 void InitCamera(SCamera& in)
 {
 	in.Front = glm::vec3(0.0f, 0.0f, -1.0f);
-	in.Position = glm::vec3(0.0f, 0.0f, -10.0f);
+	in.Position = glm::vec3(27.1931, 430.621, 938.318);
 	in.Up = glm::vec3(0.0f, 1.0f, 0.0f);
 	in.WorldUp = in.Up;
 	in.Right = glm::normalize(glm::cross(in.Front, in.WorldUp));
@@ -46,7 +46,7 @@ void InitCamera(SCamera& in)
     in.Pitch = 30.0f;
 }
 
-float cam_dist = 5.f;
+float cam_dist = 1005.f;
 
 
 void MoveAndOrientCamera(
@@ -77,8 +77,8 @@ void MoveAndOrientCamera(
     // Calculate new camera position on the imaginary sphere
     in.Position.x = target.x + distance * cos(yawRad) * cos(pitchRad);
     const float heightOffset = 5.0f;
-    in.Position.y = target.y + heightOffset + distance * sin(pitchRad);
-    //in.Position.y = target.y + distance * sin(pitchRad);
+    //in.Position.y = target.y + heightOffset + distance * sin(pitchRad);
+    in.Position.y = target.y + distance * sin(pitchRad);
     in.Position.z = target.z + distance * sin(yawRad) * cos(pitchRad);
 
     // Calculate the new Front vector (points from camera to target)
@@ -90,6 +90,14 @@ void MoveAndOrientCamera(
     // Calculate the new Up vector (perpendicular to Front and Right)
     in.Up = glm::normalize(glm::cross(in.Right, in.Front));
 
+    //std::cout << in.Position.x << "," << in.Position.y << "," << in.Position.z << std::endl;
+}
+
+
+void updateCameraPosition(glm::vec3 newPos, SCamera camera)
+{
+    camera.Position += newPos;
+    //std::cout << camera.Position.x << "," << camera.Position.y << "," << camera.Position.z << std::endl;
 }
 
 // Default camera values
@@ -100,12 +108,6 @@ const float SENSITIVITY = 0.1f;
 const float ZOOM = 45.0f;
 
 
-enum Camera_Movement {
-    FORWARD,
-    BACKWARD,
-    LEFT,
-    RIGHT
-};
 
 class Camera
 {
@@ -123,6 +125,13 @@ public:
     float MovementSpeed;
     float MouseSensitivity;
     float Zoom;
+
+    enum Camera_Movement {
+        FORWARD,
+        BACKWARD,
+        LEFT,
+        RIGHT
+    };
 
     // constructor with vectors
     Camera(glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f), float yaw = YAW, float pitch = PITCH) : Front(glm::vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED), MouseSensitivity(SENSITIVITY), Zoom(ZOOM)
@@ -194,6 +203,8 @@ public:
         if (Zoom > 45.0f)
             Zoom = 45.0f;
     }
+
+
 
 private:
     // calculates the front vector from the Camera's (updated) Euler Angles
