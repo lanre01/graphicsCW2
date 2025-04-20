@@ -32,8 +32,8 @@ GLuint VAOs[NUM_VAOS];
 
 #define WIDTH 1024
 #define HEIGHT 768
-#define SH_MAP_WIDTH 2048
-#define SH_MAP_HEIGHT 2048
+#define SH_MAP_WIDTH 1024
+#define SH_MAP_HEIGHT 1024
 
 #define NEAR_POINT .1f
 #define FAR_POINT 10000.f
@@ -48,7 +48,7 @@ glm::mat4 lightView;
 glm::mat4 projectedLightSpaceMatrix;
 
 Light Sun;
-
+Light BulbLight;
 
 void SizeCallback(GLFWwindow* window, int w, int h)
 {
@@ -56,6 +56,33 @@ void SizeCallback(GLFWwindow* window, int w, int h)
 }
 
 
+void mouseClickCallback(GLFWwindow* window, int button, int action, int mods)
+{
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos); // Get screen-space position
+
+        // Convert to Normalized Device Coordinates (NDC)
+        float ndcX = (2.0f * xpos) / WIDTH - 1.0f;
+        float ndcY = 1.0f - (2.0f * ypos) / HEIGHT; // Y is flipped
+
+        // NDC depth (assuming Z = -1 for near plane)
+        glm::vec4 ndcPos = glm::vec4(ndcX, ndcY, -1.0, 1.0);
+
+        // Convert to View-Space by applying inverse projection
+        glm::vec4 viewPos = glm::inverse(projection) * ndcPos;
+        viewPos /= viewPos.w; // Perspective divide
+
+        std::cout << "View-Space Click Position: X = " << viewPos.x
+            << ", Y = " << viewPos.y
+            << ", Z = " << viewPos.z << std::endl;
+    }
+}
+
+void setupMouseClickProcessing(GLFWwindow* window)
+{
+    glfwSetMouseButtonCallback(window, mouseClickCallback);
+}
 
 void processKeyboard(GLFWwindow* window)
 {
@@ -78,8 +105,8 @@ void processKeyboard(GLFWwindow* window)
 
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
     {
-        lightDirection = Camera.Front;
-        lightPos = Camera.Position;
+        Sun.dir = Camera.Front;
+        Sun.pos = Camera.Position;
     }
 
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)

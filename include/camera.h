@@ -37,7 +37,7 @@ struct SCamera
 void InitCamera(SCamera& in)
 {
 	in.Front = glm::vec3(0.0f, 0.0f, -1.0f);
-	in.Position = glm::vec3(27.1931, 430.621, 938.318);
+    in.Position = glm::vec3(0.0f, 0.0f, 0.0f);
 	in.Up = glm::vec3(0.0f, 1.0f, 0.0f);
 	in.WorldUp = in.Up;
 	in.Right = glm::normalize(glm::cross(in.Front, in.WorldUp));
@@ -46,7 +46,7 @@ void InitCamera(SCamera& in)
     in.Pitch = 30.0f;
 }
 
-float cam_dist = 1005.f;
+float cam_dist = 1200.f;
 
 
 void MoveAndOrientCamera(

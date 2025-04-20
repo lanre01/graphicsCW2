@@ -39,6 +39,8 @@ GLuint setup_texture(const char* filename)
 
 GLuint setup_mipmaps(const char* filename[], int n)
 {
+	//std::cout << filename[0] << std::endl;
+
 	glEnable(GL_TEXTURE_2D);
 	glEnable(GL_BLEND);
 
@@ -62,6 +64,7 @@ GLuint setup_mipmaps(const char* filename[], int n)
 		if (pxls[c])
 		{
 			glTexImage2D(GL_TEXTURE_2D, c, GL_RGB, w[c], h[c], 0, GL_RGB, GL_UNSIGNED_BYTE, pxls[c]);
+			std::cout << filename[c] << std::endl;
 		}
 		//delete pxls[c]; 
 		stbi_image_free(pxls[c]);

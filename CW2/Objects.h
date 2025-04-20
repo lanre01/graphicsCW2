@@ -1,5 +1,6 @@
 #pragma once
-
+#include <filesystem>
+namespace fs = std::filesystem;
 
 class Objects {
 public:
@@ -13,6 +14,7 @@ public:
 	glm::mat4& view;
 	glm::mat4& projection;
 	SCamera& camera;
+	unsigned int cubeMap;
 
 public:
 	Objects(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
@@ -27,7 +29,8 @@ public:
 	virtual void init() {}
 	virtual void renderloop(const glm::mat4& projectedLightSpaceMatrix){}
 	virtual void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) {}
-	void setShadowTexture(unsigned int t) { shadowMap = t; }
+	void setShadowTexture(unsigned int shadow, unsigned int cubeShadow) { shadowMap = shadow;  cubeMap = cubeShadow; }
+	virtual void renderCubeMap(unsigned int& shadowProgram) {}
 };
 
 class House : public Objects
@@ -37,7 +40,7 @@ public:
 	House(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
 		: Objects(view, projection, camera, light)
 	{
-		x = 80.0f, y = -8.7f, z = -8.0f, scale = 1.f;
+		x = 0.0f, y = -10.f, z = -10.0f, scale = 0.8f;
 	}
 	void init() 
 	{
@@ -66,17 +69,22 @@ public:
 	void renderloop(const glm::mat4& projectedLightSpaceMatrix) override
 	{
 		glUseProgram(program);
-		glActiveTexture(GL_TEXTURE1);
-		glBindTexture(GL_TEXTURE_2D, shadowMap);
-		glUniform1i(glGetUniformLocation(program, "shadowMap"), 1);
-
-
 		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, shadowMap);
+		glUniform1i(glGetUniformLocation(program, "shadowMap"), 0);
+
+
+		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, texture);
-		glUniform1i(glGetUniformLocation(program, "diffuseTexture"), 0);
+		glUniform1i(glGetUniformLocation(program, "diffuseTexture"), 1);
+
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMap);
+		glUniform1i(glGetUniformLocation(program, "cubeMap"), 2);
 
 		glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scale));
 		glUniformMatrix4fv(glGetUniformLocation(program, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
 		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
@@ -88,6 +96,22 @@ public:
 		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(light.dir));
 		glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(light.col));
 
+		glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(material.ambient));
+		glUniform3fv(glGetUniformLocation(program, "diffuse"), 1, glm::value_ptr(material.diffuse));
+		glUniform3fv(glGetUniformLocation(program, "specular"), 1, glm::value_ptr(material.specular));
+		glUniform1f(glGetUniformLocation(program, "shininess"), material.shininess);
+		glUniform1f(glGetUniformLocation(program, "opacity"), material.opacity);
+		glUniform3fv(glGetUniformLocation(program, "bulbColor"), 1, glm::value_ptr(BulbLight.col));
+		glUniform1f(glGetUniformLocation(program, "bulbLightRadius"), 10000.f);
+		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
+		const float bulbLuminousPower = 800.0f;
+		const float bulbEfficiency = 1.0f;
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
+
+
+		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
+
 		glUseProgram(program);
 		glBindVertexArray(vertexArray);
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
@@ -98,24 +122,55 @@ public:
 
 	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
 	{
+		glBindVertexArray(vertexArray);
 		glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
-		glBindVertexArray(vertexArray);
+		model = glm::scale(model, glm::vec3(scale));
+		
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "projectedLightSpaceMatrix"),
 			1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glBindVertexArray(0);
+	}
+
+	void renderCubeMap(unsigned int& shadowProgram) override
+	{
+		glBindVertexArray(vertexArray);
+		glm::mat4 model = glm::mat4(1.f);
+		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scale));
+
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glBindVertexArray(0);
 	}
 
 private:
 
 	std::vector<Triangle> tris;
+	std::unordered_map<std::string, GLuint> textures;
+
+	std::vector<MaterialGroup> material_groups;
+
+	std::vector<int> texturesIndex;
+	Material material;
+	
 
 	void loadObj(std::vector<Vertex>& vertices)
 	{
+
 		const std::string MODEL_PATH = "objs/single-room-building/source/single_room_building.obj";
-		//const std::string MODEL_PATH = "objs/house-3d-hd/source/house_04.obj";
-		obj_parse(MODEL_PATH.c_str(), &tris);
+		obj_parse(MODEL_PATH.c_str(), &tris, nullptr, &material_groups);
+
+
+		texturesIndex.push_back(0);
+		material = material_groups[0].material;
+
+		if (glm::length(material.ambient) <= 0.001)
+		{
+			material.ambient = glm::vec3(0.1);
+		}
 
 		for (const auto& tri : tris)
 		{
@@ -123,6 +178,22 @@ private:
 			vertices.push_back(tri.v2);
 			vertices.push_back(tri.v3);
 		}
+
+		std::for_each(texturesIndex.begin(), texturesIndex.end(), [](int t) {printf("%i,", t); });
+
+
+	}
+
+	unsigned int createDefaultTexture() {
+		unsigned int defaultTexture;
+		unsigned char whitePixel[3] = { 255, 255, 255 }; // RGB white color
+		glGenTextures(1, &defaultTexture);
+		glBindTexture(GL_TEXTURE_2D, defaultTexture);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 1, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, whitePixel);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		return defaultTexture;
 	}
 
 	void processInput()
@@ -187,7 +258,7 @@ public:
 	Terrain(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
 		: Objects(view, projection, camera, light)
 	{
-		x = 55.f, y = -8.0f, z = -370.0f, scale = 1.f;
+		x = 0.f, y = -3.0f, z = -100.0f, scale = 1.f;
 		
 	}
 	void init()
@@ -202,15 +273,27 @@ public:
 			
 
 		program = CompileShader("terrain.vert", "terrain.frag");
-		texture = setup_texture("Textures/ground_texture.jpg");
 
+		const char* images[] =
+		{
+			"Textures/ground_mipmap/4000x2828.png",
+			"Textures/ground_mipmap/2000x1414.png",
+			"Textures/ground_mipmap/1000x707.png",
+			"Textures/ground_mipmap/500x354.png",
+			"Textures/ground_mipmap/250x177.png",
+			"Textures/ground_mipmap/125x89.png",
+			
+		};
+
+		
+		//texture = setup_texture("Textures/ground_mipmap/4000x2828.png");
+		texture = setup_texture("Textures/ground_texture.jpg");
+		//texture = setup_mipmaps(images, 6);
 
 		generateTerrain(128, 4.0f, vertices, indices);
-		std::cout << "lawal1 " << indices.size() << std::endl;
 		glNamedBufferStorage(buffer, vertices.size() * sizeof(Vertex), vertices.data(), 0);
 		glBindVertexArray(vertexArray);
 
-		std::cout << "lawal2 " << indices.size() << std::endl;
 
 		glNamedBufferStorage(indicesBuffer, indices.size() * sizeof(unsigned int), indices.data(), 0);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indicesBuffer);
@@ -231,17 +314,22 @@ public:
 	void renderloop(const glm::mat4& projectedLightSpaceMatrix) override
 	{
 		glUseProgram(program);
-		glActiveTexture(GL_TEXTURE1);
-		glBindTexture(GL_TEXTURE_2D, shadowMap);
-		glUniform1i(glGetUniformLocation(program, "shadowMap"), 1);
-
-
 		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, shadowMap);
+		glUniform1i(glGetUniformLocation(program, "shadowMap"), 0);
+
+
+		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, texture);
-		glUniform1i(glGetUniformLocation(program, "diffuseTexture"), 0);
+		glUniform1i(glGetUniformLocation(program, "diffuseTexture"), 1);
+
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMap);
+		glUniform1i(glGetUniformLocation(program, "cubeMap"), 2);
 
 		glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
-		model = glm::scale(model, glm::vec3(20.f, 1.f, 20.f));
+		model = glm::scale(model, glm::vec3(20.f, 5.f, 20.f));
+		//model = glm::rotate(model, glm::radians(90.f), glm::vec3(0.f, 1.f, 0.f));
 		glUniformMatrix4fv(glGetUniformLocation(program, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
 		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
@@ -252,6 +340,14 @@ public:
 		glUniform3fv(glGetUniformLocation(program, "camPos"), 1, glm::value_ptr(camera.Position));
 		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(light.dir));
 		glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(light.col));
+		glUniform3fv(glGetUniformLocation(program, "bulbColor"), 1, glm::value_ptr(BulbLight.col));
+		glUniform1f(glGetUniformLocation(program, "bulbLightRadius"), 10000.f);
+		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
+		const float bulbLuminousPower = 800.0f;
+		const float bulbEfficiency = 1.0f;
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
+		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
 
 		glUseProgram(program);
 		glBindVertexArray(vertexArray);
@@ -265,9 +361,20 @@ public:
 	{
 		glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(20.f, 5.f, 20.f));
+		//model = glm::rotate(model, glm::radians(90.f), glm::vec3(0.f, 1.f, 0.f));
 		glBindVertexArray(vertexArray);
-		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "projectedLightSpaceMatrix"),
-			1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
+	}
+
+	void renderCubeMap(unsigned int& shadowProgram) override
+	{
+		glm::mat4 model = glm::mat4(1.f);
+		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(20.f, 5.f, 20.f));
+		//model = glm::rotate(model, glm::radians(90.f), glm::vec3(0.f, 1.f, 0.f));
+		glBindVertexArray(vertexArray);
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
 	}
@@ -323,7 +430,6 @@ private:
 			}
 		}
 
-		std::cout << "lawal " << indices.size() << std::endl;
 	}
 
 	void processInput()
@@ -458,13 +564,13 @@ public:
 
 	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
 	{
-		glm::mat4 model = glm::mat4(1.f);
+		/*glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
 		glBindVertexArray(vertexArray);
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "projectedLightSpaceMatrix"),
 			1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glDrawArrays(GL_TRIANGLES, 0, vertices.size*/
 	}
 
 private:
@@ -506,7 +612,7 @@ public:
 	Tree(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
 		: Objects(view, projection, camera, light)
 	{
-		x = 458.0f, y = -14.0f, z = 236.0f, scale = 1.f, rotate = 0.01f;
+		x = 300.0f, y = -14.0f, z = -2.0f, scale = 1.f, rotate = 0.01f;
 	}
 
 	void init()
@@ -557,8 +663,10 @@ public:
 		glBindTexture(GL_TEXTURE_2D, texture);
 		glUniform1i(glGetUniformLocation(program, "diffuseTexture"), 1);
 
+		glActiveTexture(GL_TEXTURE2);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, cubeMap);
+		glUniform1i(glGetUniformLocation(program, "cubeMap"), 2);
 		
-
 		glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(x, y, z));
 
 		model = glm::scale(model, glm::vec3(scale));
@@ -570,9 +678,18 @@ public:
 		glUniformMatrix4fv(glGetUniformLocation(program, "projectedLightSpaceMatrix"), 1, GL_FALSE,
 			glm::value_ptr(projectedLightSpaceMatrix));
 		glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(light.pos));
+		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
 		glUniform3fv(glGetUniformLocation(program, "camPos"), 1, glm::value_ptr(camera.Position));
 		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(light.dir));
 		glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(light.col));
+		glUniform3fv(glGetUniformLocation(program, "bulbColor"), 1, glm::value_ptr(BulbLight.col));
+		glUniform1f(glGetUniformLocation(program, "bulbLightRadius"), 10000.f);
+		const float bulbLuminousPower = 800.0f;
+		const float bulbEfficiency = 1.0f;
+
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
+		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
 
 		int i = 0;
 		for (const auto& [texname, texture] : textures)
@@ -586,8 +703,8 @@ public:
 			glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(mat.ambient));
 			glUniform3fv(glGetUniformLocation(program, "diffuse"), 1, glm::value_ptr(mat.diffuse));
 			glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(mat.specular));
-			glUniform1i(glGetUniformLocation(program, "shininess"), mat.shininess);
-			glUniform1i(glGetUniformLocation(program, "opacity"), mat.opacity);
+			glUniform1f(glGetUniformLocation(program, "shininess"), mat.shininess);
+			glUniform1f(glGetUniformLocation(program, "opacity"), mat.opacity);
 			glBindVertexArray(vertexArray);
 			glDrawArrays(GL_TRIANGLES, texturesIndex[i], texturesIndex[i+1]);
 			i++;
@@ -609,9 +726,9 @@ public:
 
 			glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(mat.ambient));
 			glUniform3fv(glGetUniformLocation(program, "diffuse"), 1, glm::value_ptr(mat.diffuse));
-			glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(mat.specular));
-			glUniform1i(glGetUniformLocation(program, "shininess"), mat.shininess);
-			glUniform1i(glGetUniformLocation(program, "opacity"), mat.opacity);
+			glUniform3fv(glGetUniformLocation(program, "specular"), 1, glm::value_ptr(mat.specular));
+			glUniform1f(glGetUniformLocation(program, "shininess"), mat.shininess);
+			glUniform1f(glGetUniformLocation(program, "opacity"), mat.opacity);
 
 			glBindVertexArray(vertexArray);
 			glDrawArrays(GL_TRIANGLES, texturesIndex[i], texturesIndex[i+1]);
@@ -643,12 +760,26 @@ public:
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
 	}
 
+	void renderCubeMap(unsigned int& shadowProgram) 
+	{
+		glm::mat4 model = glm::mat4(1.f);
+		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scale));
+		glBindVertexArray(vertexArray);
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
 
+		model = glm::translate(model, glm::vec3(-x, y, z));
+		model = glm::scale(model, glm::vec3(scale));
+		glBindVertexArray(vertexArray);
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+	}
 
 private:
 
 	std::vector<Triangle> tris;
-	std::unordered_map<std::string, std::vector<Triangle>> materialGroups;
+
 	std::unordered_map<std::string, GLuint> textures;
 
 	std::vector<MaterialGroup> material_groups;
@@ -660,14 +791,7 @@ private:
 
 		const std::string MODEL_PATH = "objs/tree/source/jasmim_manga.obj";
 		obj_parse(MODEL_PATH.c_str(), &tris, nullptr, &material_groups);
-
-		std::cout << material_groups.size() << std::endl;
 		
-
-		for (int i = 0; i < tris.size(); i++) {
-			
-			materialGroups[tris[i].material.diffuse_texname].push_back(tris[i]);
-		}
 
 		texturesIndex.push_back(0);
 
@@ -680,7 +804,8 @@ private:
 				textures[mg.material.diffuse_texname] = setup_texture(path.c_str());
 			}
 			else {
-				textures["default"] = createDefaultTexture();
+				//textures["default"] = createDefaultTexture();
+				textures["default"] = setup_texture("objs/tree/textures/body.jpeg");
 			}
 
 			for (const auto& tri : mg.tris)
@@ -689,30 +814,7 @@ private:
 				vertices.push_back(tri.v2);
 				vertices.push_back(tri.v3);
 			}
-
-
-
 		}
-		/*
-		for (const auto& [texname, triangles] : materialGroups)
-		{
-			texturesIndex.push_back(triangles.size() + texturesIndex.back());
-
-			if (!texname.empty()) {
-				std::string path = "objs/tree/source/" + texname;
-				textures[texname] = setup_texture(path.c_str());
-			}
-
-			for (const auto& tri : triangles)
-			{
-				vertices.push_back(tri.v1);
-				vertices.push_back(tri.v2);
-				vertices.push_back(tri.v3);
-			}
-
-
-
-		}*/
 		
 		std::for_each(texturesIndex.begin(), texturesIndex.end(), [](int t) {printf("%i,", t); });
 
@@ -786,4 +888,404 @@ private:
 
 };
 
-// TODO - pass in the ambient, diffuse and specular colors directly instead of using just color;
+class GlassShield : public Objects {
+	float x, y, z, scaleX, scaleY, scaleZ;
+public:
+	
+	std::vector<float> verticesArray;
+
+	GlassShield(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
+		: Objects(view, projection, camera, light)
+	{
+		x = 72.f, y = 210.0f, z = 0.0f, scaleX = 2000.f, scaleY = 500.f, scaleZ = 900.f;
+		verticesArray =
+		{
+			//back face
+			//pos					//col				//normal         //Alpha
+			-0.5f, -0.5f, -0.5f,  	1.f, 1.f, 1.0f, 0.5f,	0.f, 0.f, -1.f,
+			0.5f, -0.5f, -0.5f,  	1.f, 1.f, 1.0f,	0.5f,	0.f, 0.f, -1.f,
+			0.5f,  0.5f, -0.5f,  	1.f, 1.f, 1.0f,	0.5f,	0.f, 0.f, -1.f,
+			0.5f,  0.5f, -0.5f,  	1.f, 1.f, 1.0f,	0.5f,	0.f, 0.f, -1.f,
+			-0.5f,  0.5f, -0.5f,  	1.f, 1.f, 1.0f,	0.5f,	0.f, 0.f, -1.f,
+			-0.5f, -0.5f, -0.5f,  	1.f, 1.f, 1.0f,	0.5f,	0.f, 0.f, -1.f,
+
+			//front face
+			-0.5f, -0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+			0.5f, -0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+			0.5f,  0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+			0.5f,  0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+			-0.5f,  0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+			-0.5f, -0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.1f,		0.f, 0.f, 1.f,
+
+			//left face
+			-0.5f,  0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+			-0.5f,  0.5f, -0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+			-0.5f, -0.5f, -0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+			-0.5f, -0.5f, -0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+			-0.5f, -0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+			-0.5f,  0.5f,  0.5f,  	1.0f, 1.0f, 1.0f, 0.5f,		-1.f, 0.f, 0.f,
+
+			//right face
+			0.5f,  0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,
+			0.5f,  0.5f, -0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,   
+			0.5f, -0.5f, -0.5f, 	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,    
+			0.5f, -0.5f, -0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,   
+			0.5f, -0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,    
+			0.5f,  0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		1.f, 0.f, 0.f,    
+
+			//bottom face
+			-0.5f, -0.5f, -0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		0.f, -1.f, 0.f,   
+			0.5f, -0.5f, -0.5f,  	1.f, 1.0f, 1.0f, 0.2f, 		0.f, -1.f, 0.f,   
+			0.5f, -0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f,		0.f, -1.f, 0.f,  
+			0.5f, -0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f, 		0.f, -1.f, 0.f,   
+			-0.5f, -0.5f,  0.5f,  	1.f, 1.0f, 1.0f, 0.2f, 		0.f, -1.f, 0.f,   
+			-0.5f, -0.5f, -0.5f,  	1.f, 1.0f, 1.0f, 0.2f, 		0.f, -1.f, 0.f,   
+
+			//top face
+			-0.5f,  0.5f, -0.5f,  	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+			0.5f,  0.5f, -0.5f,  	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+			0.5f,  0.5f,  0.5f,  	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+			0.5f,  0.5f,  0.5f,  	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+			-0.5f,  0.5f,  0.5f,  	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+			-0.5f,  0.5f, -0.5f, 	0.2f, 0.2f, 0.2f, 1.f,		0.f, 1.f, 0.f,
+		};
+	}
+
+	void init()
+	{
+		
+		glCreateBuffers(1, &buffer);
+		glGenVertexArrays(1, &vertexArray);
+
+		program = CompileShader("phong.vert", "phong.frag");
+
+		const char* images[] =
+		{
+			"Textures/ground_mipmap/4000x2828.png",
+			"Textures/ground_mipmap/2000x1414.png",
+			"Textures/ground_mipmap/1000x707.png",
+			"Textures/ground_mipmap/500x354.png",
+			"Textures/ground_mipmap/250x177.png",
+			"Textures/ground_mipmap/125x89.png",
+
+		};
+
+
+		//texture = setup_texture("Textures/ground_mipmap/4000x2828.png");
+
+		//texture = setup_mipmaps(images, 6);
+
+		
+		glNamedBufferStorage(buffer, verticesArray.size()*sizeof(float), verticesArray.data(), 0);
+		glBindVertexArray(vertexArray);
+		glBindBuffer(GL_ARRAY_BUFFER, buffer);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 10*sizeof(float), (void*)0);
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 10 * sizeof(float), (void*)(3 * sizeof(float)));//color
+		glEnableVertexAttribArray(1);
+		glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 10 * sizeof(float), (void*)(7 * sizeof(float)));//normal
+		glEnableVertexAttribArray(2);
+		glBindVertexArray(0);
+
+	}
+
+	void renderloop(const glm::mat4& projectedLightSpaceMatrix) override
+	{
+		glDepthMask(GL_FALSE);
+
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+		glUseProgram(program);
+
+		glBindTexture(GL_TEXTURE_2D, shadowMap);
+
+		glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+		glUniformMatrix4fv(glGetUniformLocation(program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
+		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
+
+		glUniformMatrix4fv(glGetUniformLocation(program, "projectedLightSpaceMatrix"), 1, GL_FALSE,
+			glm::value_ptr(projectedLightSpaceMatrix));
+		glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(light.pos));
+		glUniform3fv(glGetUniformLocation(program, "camPos"), 1, glm::value_ptr(camera.Position));
+		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(light.dir));
+		glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(light.col));
+
+		glBindVertexArray(vertexArray);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+		glBindVertexArray(0);
+
+		glDepthMask(GL_TRUE);
+		glDisable(GL_BLEND);
+		//processInput();
+	}
+
+
+	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
+	{
+		glBindVertexArray(vertexArray);
+		glm::mat4 model = glm::mat4(1.f);
+		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawArrays(GL_TRIANGLES, 0, 36);
+		glBindVertexArray(0);
+	}
+
+private:
+	
+
+
+
+	void processInput()
+	{
+		if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
+		{
+			x += 0.1f;
+			std::cout << "x " << x << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
+		{
+			x -= 0.1f;
+			std::cout << "x " << x << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+		{
+			y += 0.1f;
+			std::cout << "y " << y << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
+		{
+			y -= 0.1f;
+			std::cout << "y " << y << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
+		{
+			z += 0.1f;
+			std::cout << "z " << z << std::endl;
+		}
+		if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
+		{
+			z -= 0.1f;
+			std::cout << "z " << z << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+		{
+			scaleX += 1.f;
+			std::cout << "scale " << scaleX << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+		{
+			scaleX -= 1.f;
+			if (scaleX < 1.f)
+				scaleX = 1.f;
+
+			std::cout << "scale " << scaleX << std::endl;
+		}
+	}
+
+
+};
+
+class Bulb : public Objects {
+	float x, y, z, scaleX, scaleY, scaleZ;
+public:
+
+	
+
+	Bulb(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
+		: Objects(view, projection, camera, light)
+	{
+		x = 1037.f, y = 460.f, z = -350.f, scaleX = 10.f, scaleY = 10.f, scaleZ = 10.f;
+		
+	}
+
+	void init()
+	{
+
+		glCreateBuffers(1, &buffer);
+		glGenVertexArrays(1, &vertexArray);
+
+		program = CompileShader("bulb.vert", "bulb.frag");
+
+
+		loadObj(vertices);
+
+		glNamedBufferStorage(buffer, vertices.size() * sizeof(Vertex), vertices.data(), 0);
+		glBindVertexArray(vertexArray);
+
+
+		glBindBuffer(GL_ARRAY_BUFFER, buffer);
+		glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(4 * sizeof(float)));//color
+		glEnableVertexAttribArray(1);
+		glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(7 * sizeof(float)));//normal
+		glEnableVertexAttribArray(2);
+		glBindVertexArray(0);
+
+	}
+
+	void renderloop(const glm::mat4& projectedLightSpaceMatrix) override
+	{
+
+		glUseProgram(program);
+
+		glBindTexture(GL_TEXTURE_2D, shadowMap);
+
+		glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+		model = glm::rotate(model, glm::radians(180.f), glm::vec3(1.f, 0.f, 0.f));
+		model = glm::rotate(model, glm::radians(45.f), glm::vec3(0.f, 0.f, 1.f));
+		glUniformMatrix4fv(glGetUniformLocation(program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
+		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
+
+		glUniformMatrix4fv(glGetUniformLocation(program, "projectedLightSpaceMatrix"), 1, GL_FALSE,
+			glm::value_ptr(projectedLightSpaceMatrix));
+		glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(light.pos));
+		glUniform3fv(glGetUniformLocation(program, "camPos"), 1, glm::value_ptr(camera.Position));
+		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(light.dir));
+		glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(light.col));
+		glUniform3fv(glGetUniformLocation(program, "bulbColor"), 1, glm::value_ptr(BulbLight.col));
+		glUniform1f(glGetUniformLocation(program, "bulbLightRadius"), 10000.f); 
+		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
+		const float bulbLuminousPower = 800.0f; 
+		const float bulbEfficiency = 1.0f;      
+
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
+
+		glBindVertexArray(vertexArray);
+		for (int i = 0; i < material_groups.size(); i++)
+		{
+			const auto& mat = material_groups[i].material;
+			glUniform3fv(glGetUniformLocation(program, "ambient"), 1, glm::value_ptr(mat.ambient));
+			glUniform3fv(glGetUniformLocation(program, "diffuse"), 1, glm::value_ptr(mat.diffuse));
+			glUniform3fv(glGetUniformLocation(program, "specular"), 1, glm::value_ptr(mat.specular));
+			glUniform1f(glGetUniformLocation(program, "shininess"), mat.shininess);
+
+			glDrawArrays(GL_TRIANGLES, groupIndex[i], groupIndex[i+1]);
+			
+		}
+
+		glBindVertexArray(0);
+
+		//processInput();
+	}
+
+
+	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
+	{
+		glBindVertexArray(vertexArray);
+		glm::mat4 model = glm::mat4(1.f);
+		model = glm::translate(model, glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+		model = glm::rotate(model, glm::radians(180.f), glm::vec3(1.f, 0.f, 0.f));
+		model = glm::rotate(model, glm::radians(45.f), glm::vec3(0.f, 0.f, 1.f));
+		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glBindVertexArray(0);
+	}
+
+private:
+
+
+	std::vector<Triangle> tris;
+
+	std::unordered_map<std::string, GLuint> textures;
+
+	std::vector<MaterialGroup> material_groups;
+
+	std::vector<int> groupIndex;
+
+
+	void loadObj(std::vector<Vertex>& vertices)
+	{
+
+		const std::string MODEL_PATH = "objs/edison-light-bulb/source/bolb/bolb.obj";
+		obj_parse(MODEL_PATH.c_str(), &tris, nullptr, &material_groups);
+
+		std::cout << "Size of material group " + material_groups.size() << std::endl;
+
+		groupIndex.push_back(0);
+
+		for (const auto& mg : material_groups)
+		{
+			groupIndex.push_back(mg.tris.size() + groupIndex.back());
+
+			for (const auto& tri : mg.tris)
+			{
+				vertices.push_back(tri.v1);
+				vertices.push_back(tri.v2);
+				vertices.push_back(tri.v3);
+			}
+		}
+
+		std::for_each(groupIndex.begin(), groupIndex.end(), [](int t) {printf("%i,", t); });
+
+
+	}
+	void processInput()
+	{
+		if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
+		{
+			x += 0.1f;
+			std::cout << "x " << x << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
+		{
+			x -= 0.1f;
+			std::cout << "x " << x << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
+		{
+			y += 0.1f;
+			std::cout << "y " << y << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
+		{
+			y -= 0.1f;
+			std::cout << "y " << y << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
+		{
+			z += 0.1f;
+			std::cout << "z " << z << std::endl;
+		}
+		if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
+		{
+			z -= 0.1f;
+			std::cout << "z " << z << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+		{
+			scaleX += 1.f;
+			std::cout << "scale " << scaleX << std::endl;
+		}
+
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+		{
+			scaleX -= 1.f;
+			if (scaleX < 1.f)
+				scaleX = 1.f;
+
+			std::cout << "scale " << scaleX << std::endl;
+		}
+	}
+
+
+};

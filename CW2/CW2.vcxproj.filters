@@ -145,5 +145,26 @@
     <None Include="tree.frag">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="phong.frag">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="phong.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="bulb.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="bulb.frag">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="pointShadow.frag">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="pointShadow.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="pointShadow.geo">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

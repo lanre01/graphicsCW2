@@ -49,6 +49,68 @@ GLuint CompileShader(const char* vsFilename, const char* fsFilename)
 	return program;
 }
 
+
+GLuint CompileShader(const char* vsFilename, const char* fsFilename, const char* gsFilename)
+{
+	int success;
+	char infolog[1024];
+
+	unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
+	char* vertexShaderSource = read_file(vsFilename);
+	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+	glCompileShader(vertexShader);
+	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+	if (!success) {
+		glGetShaderInfoLog(vertexShader, 512, NULL, infolog);
+		fprintf(stderr, "Vertex Shader Compilation Fail - %s\n", infolog);
+	}
+
+	unsigned int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+	char* fragmentShaderSource = read_file(fsFilename);
+	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+	glCompileShader(fragmentShader);
+
+	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+	if (!success) {
+		glGetShaderInfoLog(fragmentShader, 512, NULL, infolog);
+		fprintf(stderr, "Fragment Shader Compilation Fail - %s\n", infolog);
+	}
+
+	unsigned int geometryShader = glCreateShader(GL_GEOMETRY_SHADER);
+	char* geometryShaderSource = read_file(gsFilename);
+	glShaderSource(geometryShader, 1, &geometryShaderSource, NULL);
+	glCompileShader(geometryShader);
+
+	glGetShaderiv(geometryShader, GL_COMPILE_STATUS, &success);
+	if (!success) {
+		glGetShaderInfoLog(geometryShader, 512, NULL, infolog);
+		fprintf(stderr, "Geometry Shader Compilation Fail - %s\n", infolog);
+	}
+
+	unsigned int program = glCreateProgram();
+	glAttachShader(program, vertexShader);
+	glAttachShader(program, fragmentShader);
+	glAttachShader(program, geometryShader);
+	glLinkProgram(program);
+
+	glGetProgramiv(program, GL_LINK_STATUS, &success);
+	if (!success) {
+		glGetProgramInfoLog(program, 512, NULL, infolog);
+		fprintf(stderr, "Shader Program Compilation Fail - %s\n", infolog);
+	}
+
+	free(fragmentShaderSource);
+	free(vertexShaderSource);
+	free(geometryShaderSource);
+
+	glDeleteShader(vertexShader);
+	glDeleteShader(fragmentShader);
+	glDeleteShader(geometryShader);
+
+	return program;
+}
+
+
 class Shader {
 	unsigned int ID;
 

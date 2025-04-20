@@ -161,6 +161,8 @@
     <ClInclude Include="terrain.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="bulb.frag" />
+    <None Include="bulb.vert" />
     <None Include="bus.frag" />
     <None Include="bus.vert" />
     <None Include="desert.frag" />
@@ -169,6 +171,11 @@
     <None Include="house.vert" />
     <None Include="moon.frag" />
     <None Include="moon.vert" />
+    <None Include="phong.frag" />
+    <None Include="phong.vert" />
+    <None Include="pointShadow.frag" />
+    <None Include="pointShadow.geo" />
+    <None Include="pointShadow.vert" />
     <None Include="shadow.frag" />
     <None Include="shadow.vert" />
     <None Include="temp.frag" />
