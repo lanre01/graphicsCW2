@@ -98,56 +98,8 @@ vec3 CalculateDirectionalIllumination()
     return lighting;
 }
 
-vec3 CalculatePositionalIllumination() {
-    vec3 Nnor = -normalize(nor);  // Flip normals for bulb
-    vec3 lightDir = normalize((bulbPos + 0.01*Nnor) - FragPosWorldSpace);
-    float distance = length(bulbPos - FragPosWorldSpace);
-    
-    if (distance > bulbLightRadius) return vec3(0.0);
 
-    float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
 
-    // Lighting terms
-    vec3 ambientTerm = ambient * bulbColor;
-    
-    float diffuseFactor = max(0.0, dot(Nnor, lightDir));
-    vec3 diffuseTerm = diffuse * bulbColor * diffuseFactor;
-    
-    vec3 viewDir = normalize(camPos - FragPosWorldSpace);
-    vec3 halfwayDir = normalize(lightDir + viewDir);
-    float specularFactor = pow(max(0.0, dot(Nnor, halfwayDir)), shininess);
-    vec3 specularTerm = specular * bulbColor * specularFactor;
-
-    // Combine with attenuation
-    return (ambientTerm + diffuseTerm + specularTerm) * attenuation;
-}
-
-/*vec4 calculateColorBulb()
-{
-    float distance = length(bulbPos - FragPosWorldSpace);
-    vec3 color = texture(diffuseTexture, texCoord).rgb;
-    vec3 normal = normalize(nor);
-    vec3 ambientVec = ambient * (0.1 * color);
-
-    vec3 lightDir = normalize(lightPos - FragPosWorldSpace);
-    //diffuse
-    float diff = max(dot(lightDir, normal), 0.0);
-    vec3 diffuseVec = (diff * bulbColor) * diffuse;
-
-    vec3 viewDir = normalize(camPos - FragPosWorldSpace);
-    vec3 reflectDir = reflect(-lightDir, normal);
-    float spec = 0.0f;
-    vec3 halfwayDir = normalize(lightDir + viewDir);  
-    spec = pow(max(dot(normal, halfwayDir), 0.0), shininess);
-    vec3 specularVec = (spec * bulbColor) * specular; 
-
-    float shadow = bulbShadowOnFragment(FragPosWorldSpace);
-    float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
-    vec3 lighting = ((ambientVec + (1.0 - shadow) * (diffuseVec + specularVec)) * attenuation) * color;
-
-    return vec4(lighting, 1.0);
-}
-*/
 vec4 calculateColorBulb()
 {
     // Calculate distance and direction to light
@@ -183,67 +135,19 @@ vec4 calculateColorBulb()
     attenuation = clamp(attenuation, 0.0, 1.0);
     float falloff = 1.0 - smoothstep(bulbLightRadius*0.8, bulbLightRadius, distance);
     attenuation *= falloff;
+    float shadow = bulbShadowOnFragment(FragPosWorldSpace);
+
     // Combine lighting
-    vec3 lighting = ambientVec + attenuation * (diffuseVec + specularVec);
-    
+    vec3 lighting = (ambientVec + (diffuseVec + specularVec))* attenuation;
+    //vec3 lighting = (ambientVec + (1.0 - shadow) * (diffuseVec + specularVec)) * attenuation; 
     return vec4(lighting, opacity);
 }
 
-float CalculateSpotIllumination()
-{
-    float ambient = 0.1;
 
-    vec3 Nnor = normalize(nor);
-    vec3 Nto_light = normalize(lightPos - FragPosWorldSpace);
-    float diffuse = max(0.0, dot(Nnor, Nto_light));
-
-    vec3 Nfrom_light = -Nto_light; 
-    vec3 NrefLight = reflect(-Nfrom_light, Nnor);
-    vec3 camDirection = camPos - FragPosWorldSpace;
-    
-    vec3 NcamDirection = normalize(camDirection);
-
-
-    
-    float specular = pow(max(dot(NcamDirection, NrefLight), 0.0), 128.0);
-    float d = length(lightPos - FragPosWorldSpace);
-    
-    float attenuation = 1.0 / (1.0 + (0.05 * d) + (0.002 * pow(d, 2)));
-
-    float phi = cos(radians(15.f));
-    vec3 NSpotDir =  normalize(lightDirection);
-    float theta = dot(Nfrom_light, NSpotDir);
-    float phong;
-    if (theta > phi)
-    {
-        phong =  (ambient + diffuse + specular) * attenuation;
-    }
-    else 
-    {
-        phong = ambient * attenuation;
-    }
-
-    return phong;
-
-}
 
 void main()
 {
     
-    // Calculate both lighting contributions
-    vec3 directionalLight = CalculateDirectionalIllumination();
-    vec3 pointLight = CalculatePositionalIllumination();
-    
-    // Combine with energy conservation (additive blending)
-    vec3 combinedLight = directionalLight * lightColor + pointLight;
-    
-    // Apply tone mapping to prevent overbrightening
-    vec3 tonemapped = combinedLight / (combinedLight + vec3(1.0));
-    
-    // Gamma correction (if working in sRGB space)
-    vec3 finalColor = pow(tonemapped, vec3(1.0/2.2));
-    
-    //fColour = vec4(finalColor, 1.0);
     fColour = calculateColorBulb();
 }
 

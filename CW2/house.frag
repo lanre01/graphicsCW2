@@ -37,11 +37,35 @@ float PI = 3.142;
 float bulbShadowOnFragment(vec3 fragPos)
 {
     vec3 fragToLight = fragPos - bulbPos; 
+    float currentDepth = length(fragToLight);  
+    float shadow  = 0.0;
+    float bias    = 2.0; 
+    float samples = 4.0;
+    float offset  = 0.1;
+    for(float x = -offset; x < offset; x += offset / (samples * 0.5))
+    {
+        for(float y = -offset; y < offset; y += offset / (samples * 0.5))
+        {
+            for(float z = -offset; z < offset; z += offset / (samples * 0.5))
+            {
+                float closestDepth = texture(cubeMap, fragToLight + vec3(x, y, z)).r; 
+                closestDepth *= far_plane;   // undo mapping [0;1]
+                if(currentDepth - bias > closestDepth)
+                    shadow += 1.0;
+            }
+        }
+    }
+    shadow /= (samples * samples * samples);
+
+    /*vec3 fragToLight = fragPos - bulbPos; 
     float closestDepth = texture(cubeMap, fragToLight).r;
     closestDepth *= far_plane;  
     float currentDepth = length(fragToLight);  
-    float bias = 0.05; 
-    float shadow = currentDepth -  bias > closestDepth ? 1.0 : 0.0; 
+    vec3 normal = normalize(nor);
+    vec3 lightDir = normalize(bulbPos - fragPos);
+    float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.005);
+    float shadow = currentDepth -  bias > closestDepth ? 1.0 : 0.0; */
+
     return shadow;
 }
 
@@ -115,57 +139,27 @@ vec3 CalculatePositionalIllumination() {
     return phong;
 }
 
-/*vec4 calculateColorBulb()
-{
-    float distance = length(bulbPos - FragPosWorldSpace);
-    vec3 color = texture(diffuseTexture, texCoord).rgb;
-    vec3 normal = normalize(nor);
-    vec3 ambientVec =  (0.1 * color);
 
-    vec3 lightDir = normalize(lightPos - FragPosWorldSpace);
-    //diffuse
-    float diff = max(dot(lightDir, normal), 0.0);
-    vec3 diffuseVec = (diff * bulbColor);
-
-    vec3 viewDir = normalize(camPos - FragPosWorldSpace);
-    vec3 reflectDir = reflect(-lightDir, normal);
-    float spec = 0.0f;
-    vec3 halfwayDir = normalize(lightDir + viewDir);  
-    spec = pow(max(dot(normal, halfwayDir), 0.0), shininess);
-    vec3 specularVec = (spec * bulbColor) * specular; 
-
-    float shadow = bulbShadowOnFragment(FragPosWorldSpace);
-    float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
-    vec3 lighting = ((ambientVec + (1.0 - shadow) * (diffuseVec + specularVec)) * attenuation) * color;
-
-    return vec4(lighting, 1.0);
-}*/
 
 
 vec4 calculateColorBulb()
 {
-    // Calculate distance and direction to light
     vec3 lightVec = bulbPos - FragPosWorldSpace;
     float distance = length(lightVec);
     vec3 lightDir = lightVec / distance; // Normalized direction
     
-    // Early exit if beyond light radius
     if(distance > bulbLightRadius) {
         return vec4(0.1 * texture(diffuseTexture, texCoord).rgb, 1.0); // Ambient only
     }
     
-    // Surface properties
     vec3 color = texture(diffuseTexture, texCoord).rgb;
     vec3 normal = normalize(nor);
     
-    // Ambient component
     vec3 ambientVec = 0.1 * color;
     
-    // Diffuse component - only affects surfaces facing the light
     float diff = max(dot(normal, lightDir), 0.0);
     vec3 diffuseVec = diff * bulbColor * color;
     
-    // Specular component
     vec3 viewDir = normalize(camPos - FragPosWorldSpace);
     vec3 halfwayDir = normalize(lightDir + viewDir);
     float spec = pow(max(dot(normal, halfwayDir), 0.0), shininess);
@@ -173,76 +167,17 @@ vec4 calculateColorBulb()
     
     float shadow = bulbShadowOnFragment(FragPosWorldSpace);
 
-    // Physical light attenuation
     float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
     attenuation = clamp(attenuation, 0.0, 1.0);
-    
-    // Combine lighting
-    vec3 lighting = ambientVec + attenuation * (1 - shadow) * (diffuseVec + specularVec);
+
+    vec3 lighting = ambientVec + attenuation * ((1 - shadow) * (diffuseVec + specularVec));
     
     return vec4(lighting, opacity);
 }
 
 
-float CalculateSpotIllumination()
-{
-    float ambient = 0.1;
-
-    vec3 Nnor = normalize(nor);
-    vec3 Nto_light = normalize(lightPos - FragPosWorldSpace);
-    float diffuse = max(0.0, dot(Nnor, Nto_light));
-
-    vec3 Nfrom_light = -Nto_light; 
-    vec3 NrefLight = reflect(-Nfrom_light, Nnor);
-    vec3 camDirection = camPos - FragPosWorldSpace;
-    
-    vec3 NcamDirection = normalize(camDirection);
-
-
-    
-    float specular = pow(max(dot(NcamDirection, NrefLight), 0.0), 128.0);
-    float d = length(lightPos - FragPosWorldSpace);
-    
-    float attenuation = 1.0 / (1.0 + (0.05 * d) + (0.002 * pow(d, 2)));
-
-    float phi = cos(radians(15.f));
-    vec3 NSpotDir =  normalize(lightDirection);
-    float theta = dot(Nfrom_light, NSpotDir);
-    float phong;
-    if (theta > phi)
-    {
-        phong =  (ambient + diffuse + specular) * attenuation;
-    }
-    else 
-    {
-        phong = ambient * attenuation;
-    }
-
-    return phong;
-
-}
-
 void main()
 {
-    
-    // Calculate both lighting contributions
-    vec3 directionalLight = CalculateDirectionalIllumination();
-    vec3 pointLight = CalculatePositionalIllumination();
-    
-    // Combine with energy conservation (additive blending)
-    vec3 combinedLight = directionalLight * lightColor + pointLight;
-    
-    // Apply tone mapping to prevent overbrightening
-    vec3 tonemapped = combinedLight / (combinedLight + vec3(1.0));
-    
-    // Gamma correction (if working in sRGB space)
-    //vec3 finalColor = pow(tonemapped, vec3(1.0/2.2));
-    vec4 dtexture = texture(diffuseTexture, texCoord);
-    // Combine the lighting properly
-    vec3 totalLight = (directionalLight + pointLight) * lightColor;
-    vec3 finalColor = dtexture.rgb * totalLight; 
-
-    //fColour = vec4(finalColor, dtexture.a);
 
     fColour = calculateColorBulb();
 }

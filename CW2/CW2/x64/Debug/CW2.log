@@ -2,13 +2,22 @@
 C:\Users\Alonso\Code\Computer Graphics\CW2\include\file.h(18,11): warning C4267: 'initializing': conversion from 'size_t' to 'long', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(89,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
-  (compiling source file 'CW2.cpp')
-  
-C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(90,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
-  (compiling source file 'CW2.cpp')
-  
 C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(91,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(92,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(93,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(135,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(136,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\include\shadow.h(137,69): warning C4244: '=': conversion from 'float' to 'char', possible loss of data
   (compiling source file 'CW2.cpp')
   
 C:\Users\Alonso\Code\Computer Graphics\CW2\include\casteljau.h(38,15): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
@@ -17,10 +26,10 @@ C:\Users\Alonso\Code\Computer Graphics\CW2\include\casteljau.h(38,15): warning C
 C:\Users\Alonso\Code\Computer Graphics\CW2\include\casteljau.h(55,24): warning C4267: '=': conversion from 'size_t' to 'int', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\headers.h(66,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\headers.h(71,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\headers.h(67,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\headers.h(72,20): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
   (compiling source file 'CW2.cpp')
   
 C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\sphere.h(19,32): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
@@ -77,23 +86,26 @@ C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\perlin.h(98,30): warning C4244: '
 C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\SunTest.h(51,56): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(117,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(120,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(133,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(136,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(145,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(148,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(172,33): warning C4305: 'argument': truncation from 'double' to 'T'
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(172,33): warning C4305:         with
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(172,33): warning C4305:         [
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(172,33): warning C4305:             T=float
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(172,33): warning C4305:         ]
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(175,33): warning C4305: 'argument': truncation from 'double' to 'T'
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(175,33): warning C4305:         with
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(175,33): warning C4305:         [
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(175,33): warning C4305:             T=float
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(175,33): warning C4305:         ]
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(402,18): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(404,18): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+  (compiling source file 'CW2.cpp')
+  
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(498,7): warning C4305: '=': truncation from 'double' to 'float'
   (compiling source file 'CW2.cpp')
   
 C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(599,18): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
@@ -102,36 +114,33 @@ C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(599,18): warning C4244:
 C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(600,18): warning C4244: '=': conversion from 'double' to 'float', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(752,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(769,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(760,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(777,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(770,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(788,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(776,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(794,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(800,43): warning C4267: 'argument': conversion from 'size_t' to '_Ty', possible loss of data
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(800,43): warning C4267:         with
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(800,43): warning C4267:         [
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(800,43): warning C4267:             _Ty=int
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(800,43): warning C4267:         ]
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(819,43): warning C4267: 'argument': conversion from 'size_t' to '_Ty', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(819,43): warning C4267:         with
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(819,43): warning C4267:         [
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(819,43): warning C4267:             _Ty=int
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(819,43): warning C4267:         ]
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1195,46): warning C4267: 'argument': conversion from 'size_t' to 'GLsizei', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1244,40): warning C4267: 'argument': conversion from 'size_t' to '_Ty', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1244,40): warning C4267:         with
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1244,40): warning C4267:         [
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1244,40): warning C4267:             _Ty=int
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1244,40): warning C4267:         ]
   (compiling source file 'CW2.cpp')
   
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1223,40): warning C4267: 'argument': conversion from 'size_t' to '_Ty', possible loss of data
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1223,40): warning C4267:         with
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1223,40): warning C4267:         [
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1223,40): warning C4267:             _Ty=int
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\Objects.h(1223,40): warning C4267:         ]
-  (compiling source file 'CW2.cpp')
-  
-C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\CW2.cpp(267,26): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\CW2.cpp(268,26): warning C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
 C:\Users\Alonso\Code\Computer Graphics\CW2\include\bitmap.h(36,1): warning C4715: 'savebitmap': not all control paths return a value
 LINK : warning LNK4098: defaultlib 'MSVCRT' conflicts with use of other libs; use /NODEFAULTLIB:library
   CW2.vcxproj -> C:\Users\Alonso\Code\Computer Graphics\CW2\CW2\x64\Debug\CW2.exe

@@ -243,6 +243,25 @@ struct Light
     }
     void updateLightPos(glm::vec3 newPos)
     {
-        this->pos += newPos;
+        this->pos = newPos;
+    }
+
+    void updateLightDir(glm::vec3 newDir)
+    {
+        dir = newDir;
     }
 };
+
+void printObject(glm::vec3 p)
+{
+    std::cout << p.x << "," << p.y << "," << p.z << std::endl;
+}
+
+void printObject(glm::mat4 p)
+{
+    for (int i = 0; i < p.length(); i++)
+    {
+        printObject(p[0]);
+    }
+    
+}

@@ -32,7 +32,6 @@ void generateCubeMap(unsigned int cubeProgram, ShadowStruct shadow,
 
 
 std::vector<std::unique_ptr<Objects>> objs;
-std::vector<Objects*> cubeMapObjs;
 
 std::vector<glm::vec3> getFrustumCornersWorldSpace(const glm::mat4& proj, const glm::mat4& view) {
     const auto inv = glm::inverse(proj * view);
@@ -84,20 +83,19 @@ int main() {
         glm::vec3(1.00f, 1.0f, 1.0f) //glm::vec3(0.0f, .0f, .0f)
     );
 
+    MoonLight.init(glm::vec3(25.0f, 1036.0f, 2319.0f), glm::vec3(1.f, 0.f, 0.f), glm::vec3(1.5f, 1.5f, 1.5f));
     BulbLight.init(glm::vec3(1037.f, 460.f, -350.f), glm::vec3(0), glm::vec3(1.0, 0.85, 0.3));
 
     
     
-    objs.push_back(std::make_unique<Terrain>(view, projection, Camera, Sun));
-    objs.push_back(std::make_unique<House>(view, projection, Camera, Sun));
-    objs.push_back(std::make_unique<Moon>(view, projection, Camera, Sun));
-    objs.push_back(std::make_unique<Tree>(view, projection, Camera, Sun));
-    objs.push_back(std::make_unique<Bulb>(view, projection, Camera, Sun));
-    objs.push_back(std::make_unique<GlassShield>(view, projection, Camera, Sun));
+    objs.push_back(std::make_unique<Terrain>(view, projection, Camera, MoonLight));
+    objs.push_back(std::make_unique<House>(view, projection, Camera, MoonLight));
+    objs.push_back(std::make_unique<Moon>(view, projection, Camera, MoonLight));
+    objs.push_back(std::make_unique<Tree>(view, projection, Camera, MoonLight));
+    objs.push_back(std::make_unique<Bulb>(view, projection, Camera, MoonLight));
+    objs.push_back(std::make_unique<GlassShield>(view, projection, Camera, MoonLight));
 
-    cubeMapObjs.push_back(objs[0].get());
-    cubeMapObjs.push_back(objs[1].get());
-    cubeMapObjs.push_back(objs[3].get());
+    
 
     GLuint shadow_program = CompileShader("shadow.vert", "shadow.frag");
     
@@ -116,9 +114,9 @@ int main() {
 
     glEnable(GL_DEPTH_TEST);
     float aspect = (float)SH_MAP_WIDTH/ (float)SH_MAP_HEIGHT;
-    float near_bulb = .1f;
+    float near_bulb = 1.f;
     float far_bulb = 1500.0f;
-    glm::mat4 cubeShadowProjection = glm::perspective(glm::radians(90.0f), aspect, near_bulb, far_bulb);
+    glm::mat4 cubeShadowProjection = glm::perspective(glm::radians(90.0f), aspect, CUBE_MAP_NEAR_PLANE, CUBE_MAP_FAR_PLANE);
     std::vector<glm::mat4> shadowTransforms;
     shadowTransforms.push_back(cubeShadowProjection * glm::lookAt(BulbLight.pos, BulbLight.pos + glm::vec3(1.0, 0.0, 0.0),
         glm::vec3(0.0, -1.0, 0.0)));
@@ -133,6 +131,7 @@ int main() {
     shadowTransforms.push_back(cubeShadowProjection * glm::lookAt(BulbLight.pos, BulbLight.pos + glm::vec3(0.0, 0.0, -1.0),
         glm::vec3(0.0, -1.0, 0.0)));
 
+    int i = 0;
     while (!glfwWindowShouldClose(window))
     {
         const float near_plane = 1.0f, far_plane = 70.5f;
@@ -144,23 +143,23 @@ int main() {
         view = glm::lookAt(Camera.Position, Camera.Position + Camera.Front, Camera.Up);
         projection = glm::perspective(glm::radians(90.f), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
 
-        // 1. Get camera frustum corners in world space
-        std::vector<glm::vec3> corners = getFrustumCornersWorldSpace(projection, view);
-
         // 2. Compute light view matrix
-        glm::mat4 lightView = glm::lookAt(Sun.pos, Sun.pos + Sun.dir, glm::vec3(0.0f, 1.0f, 0.0f));
+        //printObject(MoonLight.dir);
+        //glm::mat4 lightView = glm::lookAt(MoonLight.pos, MoonLight.pos + MoonLight.dir, glm::vec3(0.0f, 1.0f, 0.0f));
+        glm::vec3 moonPosition = MoonLight.pos;
+        moonPosition.z = -Camera.Position.z;
+        moonPosition.y = Camera.Position.y;
+        glm::mat4 lightView = glm::lookAt(moonPosition, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 
         glm::mat4 lightProjection;
-        float orthoHalfSize = 250.0f; 
+        float orthoHalfSize = 400.0f; 
         lightProjection = glm::ortho(
             -orthoHalfSize, orthoHalfSize,
             -orthoHalfSize, orthoHalfSize,
-            0.1f, 1000.0f 
+            1.f, 4000.0f 
         );
 
         
-
-        // 6. Combine to form light space matrix
         glm::mat4 projectedLightSpaceMatrix = lightProjection * lightView;
 
         generateCubeMap(cubeShadowProgram, cubeShadow, shadowTransforms);
@@ -168,7 +167,8 @@ int main() {
 
         generateDepthMap(shadow_program, shadow, projectedLightSpaceMatrix);
 
-        //saveShadowMapToBitmap(shadow.Texture, SH_MAP_WIDTH, SH_MAP_HEIGHT);
+        //if(rand() % 1000 == 0)
+            //saveShadowMapToBitmap(shadow.Texture, SH_MAP_WIDTH, SH_MAP_HEIGHT, i);
 
         glViewport(0, 0, WIDTH, HEIGHT);
         glClearBufferfv(GL_COLOR, 0, bgd);
@@ -184,6 +184,7 @@ int main() {
         glfwPollEvents();
         processKeyboard(window);
         
+        i++;
     }
 
     
@@ -218,7 +219,7 @@ void generateCubeMap(unsigned int cubeProgram, ShadowStruct shadow, std::vector<
     glBindTexture(GL_TEXTURE_CUBE_MAP, shadow.Texture);
     glUniform3fv(glGetUniformLocation(cubeProgram, "lightPos"),
         1, glm::value_ptr(BulbLight.pos));
-    glUniform1f(glGetUniformLocation(cubeProgram, "far_plane"), 5000.0f);
+    glUniform1f(glGetUniformLocation(cubeProgram, "far_plane"), CUBE_MAP_FAR_PLANE);
     for (int i = 0; i < 6; ++i) {
         glUniformMatrix4fv(glGetUniformLocation(cubeProgram,
             ("shadowMatrices[" + std::to_string(i) + "]").c_str()),

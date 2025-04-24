@@ -11,7 +11,6 @@
 #include "texture.h"
 #include "Utility.h"
 
-//#include "Util.h"
 
 
 #define DEG2RAD(n)	n*(M_PI/180)
@@ -37,6 +36,11 @@ GLuint VAOs[NUM_VAOS];
 
 #define NEAR_POINT .1f
 #define FAR_POINT 10000.f
+#define KEYBOARD_SPEED 0.1f 
+#define CAMERA_SPEED 1.f
+
+constexpr float CUBE_MAP_FAR_PLANE = 2000.f;
+constexpr float CUBE_MAP_NEAR_PLANE = 1.f;
 
 
 SCamera Camera;
@@ -49,6 +53,7 @@ glm::mat4 projectedLightSpaceMatrix;
 
 Light Sun;
 Light BulbLight;
+Light MoonLight;
 
 void SizeCallback(GLFWwindow* window, int w, int h)
 {
@@ -95,30 +100,30 @@ void processKeyboard(GLFWwindow* window)
 
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
         lightDirection = Camera.Front; // you can also update lightPos here if you want
-        Sun.dir = Camera.Front; // you can also update lightPos here if you want
+        /*Sun.dir = Camera.Front; // you can also update lightPos here if you want
         std::cout << "Camera Front Direction ";
         std::cout << Camera.Front.x << "," << Camera.Front.y << "," << Camera.Front.z << std::endl;
         std::cout << "Camera Position ";
-        std::cout << Camera.Position.x << "," << Camera.Position.y << "," << Camera.Position.z << std::endl;
+        std::cout << Camera.Position.x << "," << Camera.Position.y << "," << Camera.Position.z << std::endl;*/
     }
 
 
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
     {
         Sun.dir = Camera.Front;
-        Sun.pos = Camera.Position;
+        //Sun.pos = Camera.Position;
     }
 
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS)
     {
-        x_offset = 0.01f;
+        x_offset = KEYBOARD_SPEED;
         y_offset = 0.f;
         cam_changed = true;
     }
 
     if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS)
     {
-        x_offset = -0.01f;
+        x_offset = -KEYBOARD_SPEED;
         y_offset = 0.f;
         cam_changed = true;
     }
@@ -126,14 +131,14 @@ void processKeyboard(GLFWwindow* window)
     if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS)
     {
         x_offset = 0.f;
-        y_offset = 0.01f;
+        y_offset = KEYBOARD_SPEED;
         cam_changed = true;
     }
 
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS)
     {
         x_offset = 0.f;
-        y_offset = -0.01f;
+        y_offset = -KEYBOARD_SPEED;
         cam_changed = true;
     }
 
@@ -159,16 +164,16 @@ void processKeyboard(GLFWwindow* window)
     // Handle camera zoom in (R key)
     if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
     {
-        cam_dist -= 0.1f; // Move camera closer
-        if (cam_dist < 0.1f) cam_dist = 0.1f; // Prevent getting too close
+        cam_dist -= CAMERA_SPEED; // Move camera closer
+        if (cam_dist < CAMERA_SPEED) cam_dist = CAMERA_SPEED; // Prevent getting too close
         cam_changed = true;
     }
 
     // Handle camera zoom out (F key)
     if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS)
     {
-        cam_dist += 0.1f; // Move camera farther
-        if (cam_dist < 0.1f) cam_dist = 0.1f; // Prevent getting too close
+        cam_dist += CAMERA_SPEED; // Move camera farther
+        if (cam_dist < CAMERA_SPEED) cam_dist = CAMERA_SPEED; // Prevent getting too close
         cam_changed = true;
         //std::cout << cam_dist << std::endl;
     }

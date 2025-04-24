@@ -3,7 +3,7 @@
 layout (location = 0) in vec4 vPos;
 layout (location = 1) in vec3 vCol;
 layout (location = 2) in vec3 vNor;
-layout (location = 3) in vec2 vText;
+layout (location = 3) in vec2 vTex;
 
 uniform mat4 model;
 uniform mat4 view;
@@ -11,7 +11,7 @@ uniform mat4 projection;
 
 out vec3 FragPosWorldSpace;
 out vec3 nor;
-out vec2 TextCoord;
+out vec2 texCoord;
 out vec3 col;
 
 void main()
@@ -20,6 +20,6 @@ void main()
     nor = mat3(transpose(inverse(model))) * vNor;
 
     gl_Position = projection * view * model * vPos;
-    TextCoord = vText;
+    texCoord = vTex;
     col = vCol;
 }

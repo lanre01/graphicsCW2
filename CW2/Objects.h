@@ -2,6 +2,8 @@
 #include <filesystem>
 namespace fs = std::filesystem;
 
+float bulbPower = 5000000.0f;
+
 class Objects {
 public:
 	unsigned int buffer;
@@ -9,12 +11,13 @@ public:
 	unsigned int vertexArray;
 	unsigned int program;
 	unsigned int shadowMap;
+	unsigned int cubeMap;
 	std::vector<Vertex> vertices;
-	Light light;
+	Light& light;
 	glm::mat4& view;
 	glm::mat4& projection;
 	SCamera& camera;
-	unsigned int cubeMap;
+	
 
 public:
 	Objects(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
@@ -106,11 +109,11 @@ public:
 		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
 		const float bulbLuminousPower = 800.0f;
 		const float bulbEfficiency = 1.0f;
-		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), bulbPower);
 		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
 
 
-		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
+		glUniform1f(glGetUniformLocation(program, "far_plane"), CUBE_MAP_FAR_PLANE);
 
 		glUseProgram(program);
 		glBindVertexArray(vertexArray);
@@ -343,11 +346,9 @@ public:
 		glUniform3fv(glGetUniformLocation(program, "bulbColor"), 1, glm::value_ptr(BulbLight.col));
 		glUniform1f(glGetUniformLocation(program, "bulbLightRadius"), 10000.f);
 		glUniform3fv(glGetUniformLocation(program, "bulbPos"), 1, glm::value_ptr(BulbLight.pos));
-		const float bulbLuminousPower = 800.0f;
-		const float bulbEfficiency = 1.0f;
-		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), bulbPower);
 		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
-		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
+		glUniform1f(glGetUniformLocation(program, "far_plane"), CUBE_MAP_FAR_PLANE);
 
 		glUseProgram(program);
 		glBindVertexArray(vertexArray);
@@ -366,6 +367,7 @@ public:
 		glBindVertexArray(vertexArray);
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
+		glBindVertexArray(0);
 	}
 
 	void renderCubeMap(unsigned int& shadowProgram) override
@@ -493,7 +495,7 @@ public:
 	Moon(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light& light)
 		: Objects(view, projection, camera, light)
 	{
-		x = 25.0f, y = 1036.0f, z = 2319.0f, scale = 100.f, rotate = 0;
+		x = -3987.52, y = 2036.0f, z = -2634.73f, scale = 200.f, rotate = 0;
 	}
 	void init()
 	{
@@ -527,6 +529,7 @@ public:
 
 	void renderloop(const glm::mat4& projectedLightSpaceMatrix) override
 	{
+		rotateMoon();
 		glUseProgram(program);
 		glActiveTexture(GL_TEXTURE1);
 		glBindTexture(GL_TEXTURE_2D, shadowMap);
@@ -557,21 +560,10 @@ public:
 		glBindVertexArray(vertexArray);
 		glDrawArrays(GL_TRIANGLES, 0, vertexCount);
 		glBindVertexArray(0);
-		rotateMoon();
+		
 
 	}
 
-
-	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
-	{
-		/*glm::mat4 model = glm::mat4(1.f);
-		model = glm::translate(model, glm::vec3(x, y, z));
-		glBindVertexArray(vertexArray);
-		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "projectedLightSpaceMatrix"),
-			1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
-		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
-		glDrawArrays(GL_TRIANGLES, 0, vertices.size*/
-	}
 
 private:
 
@@ -579,11 +571,18 @@ private:
 	float orbitRadius = 4000.f;       // distance from Earth
 	float orbitSpeed = 0.01f;         // how fast it orbits
 	float orbitAngle = 0.0f;
+	float rotateSpeed = 0.01f;
+
 	glm::vec3 earthPos = glm::vec3(0.f, 1036.f, -2319.0f); // Earth's fixed position
+
+	glm::vec3 getPosition()
+	{
+		return glm::vec3(x, y, z);
+	}
 
 	void rotateMoon()
 	{
-		// Update orbit angle over time
+
 		if (orbitAngle < 0)
 			orbitSpeed = -orbitSpeed;
 		else if (orbitAngle > 180)
@@ -592,16 +591,34 @@ private:
 
 
 		orbitAngle += orbitSpeed;
-		//std::cout << orbitAngle << std::endl;
+
+		//std::cout << "Orbit angle is " << orbitAngle << std::endl;
 
 
 		// Circular orbit around the Earth in the XZ plane
-		x = earthPos.x + orbitRadius * cos(DEG2RAD(orbitAngle));
+		x = earthPos.x - orbitRadius * cos(DEG2RAD(orbitAngle));
 		z = earthPos.z + orbitRadius * sin(DEG2RAD(-orbitAngle));
 		y = earthPos.y;
 
-		rotate += 0.01f;
+		if (rotate > 180)
+			rotateSpeed = -rotateSpeed;
+		if (rotate < 0)
+			rotateSpeed = -rotateSpeed;
 
+		rotate += rotateSpeed;
+		
+		glm::vec3 moonToEarth = earthPos - getPosition();
+		glm::vec3 lightDirection = glm::normalize(moonToEarth);
+		light.updateLightDir(lightDirection);
+		light.updateLightPos(getPosition());
+		//glm::mat3 newLigthDirMat = glm::rotate(glm::mat4(1.f), glm::radians(rotate), glm::vec3(0.f, 1.f, 0.f));
+		//glm::vec3 newLightDir = newLigthDirMat * glm::vec3(0.f, 1.f, -1.f);
+		//light.updateLightDir(newLightDir);
+		//light.updateLightPos(glm::vec3(x, y, z));
+
+		//printObject(this->light.pos);
+		//printObject(getPosition());
+		
 	}
 };
 
@@ -687,9 +704,9 @@ public:
 		const float bulbLuminousPower = 800.0f;
 		const float bulbEfficiency = 1.0f;
 
-		glUniform1f(glGetUniformLocation(program, "bulbPower"), 50000000.0f);
+		glUniform1f(glGetUniformLocation(program, "bulbPower"), bulbPower);
 		glUniform1f(glGetUniformLocation(program, "bulbEfficiency"), 1.0f);
-		glUniform1f(glGetUniformLocation(program, "far_plane"), 5000.f);
+		glUniform1f(glGetUniformLocation(program, "far_plane"), CUBE_MAP_FAR_PLANE);
 
 		int i = 0;
 		for (const auto& [texname, texture] : textures)
@@ -735,7 +752,7 @@ public:
 			i++;
 		}
 		
-		
+		glBindVertexArray(0);
 		//processInput();
 	}
 
@@ -758,6 +775,7 @@ public:
 			1, GL_FALSE, glm::value_ptr(projectedLightSpaceMatrix));
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glBindVertexArray(0);
 	}
 
 	void renderCubeMap(unsigned int& shadowProgram) 
@@ -774,6 +792,7 @@ public:
 		glBindVertexArray(vertexArray);
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
+		glBindVertexArray(0);
 	}
 
 private:
@@ -1025,6 +1044,7 @@ public:
 
 	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
 	{
+		return;
 		glBindVertexArray(vertexArray);
 		glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
@@ -1185,7 +1205,7 @@ public:
 
 	void renderDepthMap(const glm::mat4& projectedLightSpaceMatrix, unsigned int& shadowProgram) override
 	{
-		glBindVertexArray(vertexArray);
+		/*glBindVertexArray(vertexArray);
 		glm::mat4 model = glm::mat4(1.f);
 		model = glm::translate(model, glm::vec3(x, y, z));
 		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
@@ -1194,6 +1214,7 @@ public:
 		glUniformMatrix4fv(glGetUniformLocation(shadowProgram, "model"), 1, GL_FALSE, glm::value_ptr(model));
 		glDrawArrays(GL_TRIANGLES, 0, vertices.size());
 		glBindVertexArray(0);
+		*/
 	}
 
 private:
