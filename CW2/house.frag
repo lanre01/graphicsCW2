@@ -91,13 +91,17 @@ float shadowOnFragment(vec4 FragPosProjectedLightSpaceMatrix)
     return shadow;
 }
 
-vec3 CalculateDirectionalIllumination()
+/*vec3 CalculateDirectionalIllumination()
 {
+    vec3 color = texture(diffuseTexture, texCoord).rgb;
     vec3 Nnor = normalize(nor);
     vec3 Nto_light = normalize(-lightDirection);
 
+    vec3 ambientVec = 0.1 * color;
+
     float diffuseStrength = max(0.0, dot(Nnor, Nto_light));
    
+    vec3 diffuseVec = diff * lightColor * color;
 
     vec3 Nfrom_light = normalize(lightDirection); 
     vec3 NrefLight = reflect(-Nfrom_light, Nnor);
@@ -110,49 +114,43 @@ vec3 CalculateDirectionalIllumination()
     vec3 finalIllumination = ambient + ((1 - shadow) * (diffuseStrength * diffuse) + (specularStrength * specular));
     
     return finalIllumination;
+}*/
+
+vec3 CalculateDirectionalIllumination()
+{
+    vec3 color = texture(diffuseTexture, texCoord).rgb;
+    vec3 Nnor = normalize(nor);
+    vec3 ambientVec = ambient * color; 
+
+    vec3 Nto_light = normalize(-lightDirection);
+    float diffuseStrength = max(dot(Nnor, Nto_light), 0.0);
+    vec3 diffuse = diffuseStrength * lightColor * color;
+
+    vec3 NrefLight = reflect(normalize(lightDirection), Nnor);
+    vec3 camDirection = normalize(camPos - FragPosWorldSpace);
+    float specularStrength = pow(max(dot(camDirection, NrefLight), 0.0), shininess);
+    vec3 specular = specularStrength * lightColor;
+
+    float shadow = shadowOnFragment(FragPosProjectedLightSpaceMatrix);
+
+    // Combine ambient with shadow-adjusted diffuse and specular
+    vec3 finalIllumination = ambientVec + (1.0 - shadow) * (diffuse + specular);
+    return finalIllumination;
 }
 
 
-vec3 CalculatePositionalIllumination() {
-    vec3 Nnor = -normalize(nor);  
-    vec3 Nto_light = normalize(bulbPos - FragPosWorldSpace);
-    float diffuseStrength = max(0.0, dot(Nnor, Nto_light));
-
-    vec3 Nfrom_light = -Nto_light; 
-    vec3 NrefLight = reflect(-Nfrom_light, Nnor);
-    vec3 camDirection = camPos - FragPosWorldSpace;
-
-    vec3 NcamDirection = normalize(camDirection);
-
-    float specularStrength = pow(max(dot(NcamDirection, NrefLight), 0.0), shininess);
-    float d = length(bulbPos - FragPosWorldSpace);
-
-    vec3 lightDir = normalize((bulbPos + 0.01*Nnor) - FragPosWorldSpace);
-    float distance = length(bulbPos - FragPosWorldSpace);
-    
-    if (distance > bulbLightRadius) return vec3(0.0);
-
-    float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
-
-    vec3 phong = (ambient + (diffuseStrength * diffuse) + (specularStrength * specular)) * attenuation * bulbColor; 
-
-    return phong;
-}
-
-
-
-
-vec4 calculateColorBulb()
+vec3 calculateColorBulb()
 {
     vec3 lightVec = bulbPos - FragPosWorldSpace;
     float distance = length(lightVec);
     vec3 lightDir = lightVec / distance; // Normalized direction
-    
+    vec3 color = texture(diffuseTexture, texCoord).rgb;
+
     if(distance > bulbLightRadius) {
-        return vec4(0.1 * texture(diffuseTexture, texCoord).rgb, 1.0); // Ambient only
+        return (0.1*color); // Ambient only
     }
     
-    vec3 color = texture(diffuseTexture, texCoord).rgb;
+    
     vec3 normal = normalize(nor);
     
     vec3 ambientVec = 0.1 * color;
@@ -172,12 +170,13 @@ vec4 calculateColorBulb()
 
     vec3 lighting = ambientVec + attenuation * ((1 - shadow) * (diffuseVec + specularVec));
     
-    return vec4(lighting, opacity);
+    return lighting;
 }
 
 
 void main()
 {
-
-    fColour = calculateColorBulb();
+    vec3 di = CalculateDirectionalIllumination();
+    vec3 bc = calculateColorBulb();
+    fColour = vec4(di+bc, opacity);  //calculateColorBulb();
 }

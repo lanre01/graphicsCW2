@@ -1,7 +1,13 @@
 #pragma once
 
-#include <iostream>
+
 #include "stb_image.h"
+//#include "stb_image_resize.h"
+
+//#define STB_IMAGE_WRITE_IMPLEMENTATION
+//#include "stb_image_write.h"
+
+
 
 GLuint setup_texture(const char* filename)
 {
@@ -77,4 +83,52 @@ GLuint setup_mipmaps(const char* filename[], int n)
 	glDisable(GL_BLEND);
 
 	return texObject;
+}
+
+
+GLuint setUpCubemap(std::vector<std::string> faces)
+{
+	GLuint textureID;
+	glGenTextures(1, &textureID);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+
+	//int maxWidth = 1024;
+	//int maxHeight = 1024;
+
+	int width, height, nrChannels;
+	for (unsigned int i = 0; i < faces.size(); i++)
+	{
+		unsigned char* data = stbi_load(faces[i].c_str(), &width, &height, &nrChannels, 0);
+		
+
+		if (data)
+		{
+			//unsigned char* resizedImage = (unsigned char*)malloc(maxWidth * maxHeight * nrChannels);
+			//stbir_resize_uint8(data, width, height, 0, resizedImage, maxWidth, maxHeight, 0, nrChannels);
+
+			glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
+				0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data
+			);
+
+			//stbi_write_png(faces[i].c_str(), maxWidth, maxHeight, nrChannels, resizedImage, maxWidth * nrChannels);
+
+			stbi_image_free(data);
+			//stbi_image_free(resizedImage);
+		}
+		else
+		{
+			std::cout << "Unable to load Cube data at: " << faces[i] << std::endl;
+			stbi_image_free(data);
+		}
+	}
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+
+	std::cout << "Finished loading cube maps" << std::endl;
+
+	return textureID;
 }

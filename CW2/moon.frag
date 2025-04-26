@@ -18,7 +18,7 @@ uniform sampler2D diffuseTexture;
 void main()
 {
     vec3 normal = normalize(nor);                         
-    vec3 lightDir = normalize(lightDirection);           
+    vec3 lightDir = normalize(-lightDirection);           
 
     float diff = max(dot(normal, lightDir), 0.0);         
 

@@ -1,5 +1,5 @@
 
-class SunPos {
+/*class SunPos {
 public:
 
     GLuint program;
@@ -90,4 +90,4 @@ public:
         std::cout << x << "," << y << "," << z << std::endl;
     }
 
-};
+};*/

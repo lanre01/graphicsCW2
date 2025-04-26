@@ -1,4 +1,5 @@
 #define _USE_MATH_DEFINES 
+#define _CRT_SECURE_NO_WARNINGS
 #include <iostream>
 
 #include <GL/gl3w.h>
@@ -65,36 +66,53 @@ int main() {
     window = glfwCreateWindow(WIDTH, HEIGHT, "Lighting", NULL, NULL);
     glfwMakeContextCurrent(window);
     glfwSetWindowSizeCallback(window, SizeCallback);
-
+    glfwSetCursorPosCallback(window, mouseCallBack);
     gl3wInit();
 
     glEnable(GL_DEBUG_OUTPUT);
     glDebugMessageCallback(DebugCallback, 0);
-
+    glEnable(GL_FRAMEBUFFER_SRGB); // look more into gamma correction
     
     setupMouseClickProcessing(window);
 
     InitCamera(Camera);
     MoveAndOrientCamera(Camera, glm::vec3(0, 0, 0), cam_dist, 0.f, 0.f);
 
-    Sun.init(
+    /*Sun.init(
         glm::vec3(2.f, 6.f, 7.f),
         glm::vec3(0.1f, -0.81f, 0.61f),
         glm::vec3(1.00f, 1.0f, 1.0f) //glm::vec3(0.0f, .0f, .0f)
-    );
+    );*/
+    std::vector<std::string> cubeFaces =
+    {
+        "skybox/cubemap_0.jpg",
+        "skybox/cubemap_1.jpg",
+        "skybox/cubemap_2.jpg",
+        "skybox/cubemap_3.jpg",
+        "skybox/cubemap_4.jpg",
+        "skybox/cubemap_5.jpg"
+    };
 
-    MoonLight.init(glm::vec3(25.0f, 1036.0f, 2319.0f), glm::vec3(1.f, 0.f, 0.f), glm::vec3(1.5f, 1.5f, 1.5f));
-    BulbLight.init(glm::vec3(1037.f, 460.f, -350.f), glm::vec3(0), glm::vec3(1.0, 0.85, 0.3));
+    GLuint skyboxTexture = setUpCubemap(cubeFaces);
 
     
-    
-    objs.push_back(std::make_unique<Terrain>(view, projection, Camera, MoonLight));
-    objs.push_back(std::make_unique<House>(view, projection, Camera, MoonLight));
-    objs.push_back(std::make_unique<Moon>(view, projection, Camera, MoonLight));
-    objs.push_back(std::make_unique<Tree>(view, projection, Camera, MoonLight));
-    objs.push_back(std::make_unique<Bulb>(view, projection, Camera, MoonLight));
-    objs.push_back(std::make_unique<GlassShield>(view, projection, Camera, MoonLight));
 
+    MoonLight.init(glm::vec3(25.0f, 1036.0f, 2319.0f), glm::vec3(1.f, -1.f, 0.f), glm::vec3(1));
+    BulbLight.init(glm::vec3(512.0f, 538.0f, -126.f), glm::vec3(0), glm::vec3(1.0, 0.85, 0.3));
+    //glm::vec3(1.0, 0.85, 0.3)
+    //objs.push_back(std::make_unique<Terrain>(view, projection, Camera, MoonLight));
+    
+
+    SkyBox skybox = SkyBox(view, projection, Camera, &MoonLight);
+    skybox.setSkyBoxMap(skyboxTexture);
+    skybox.init();
+
+    objs.push_back(std::make_unique<House>(view, projection, Camera, &MoonLight));
+    objs.push_back(std::make_unique<Moon>(view, projection, Camera, &MoonLight));
+    objs.push_back(std::make_unique<Tree>(view, projection, Camera, &MoonLight));
+    objs.push_back(std::make_unique<Bulb>(view, projection, Camera, &MoonLight));
+    //objs.push_back(std::make_unique<GlassShield>(view, projection, Camera, &MoonLight));
+    objs.push_back(std::make_unique<Floor>(view, projection, Camera, &MoonLight));
     
 
     GLuint shadow_program = CompileShader("shadow.vert", "shadow.frag");
@@ -115,7 +133,7 @@ int main() {
     glEnable(GL_DEPTH_TEST);
     float aspect = (float)SH_MAP_WIDTH/ (float)SH_MAP_HEIGHT;
     float near_bulb = 1.f;
-    float far_bulb = 1500.0f;
+    float far_bulb = 1000.0f;
     glm::mat4 cubeShadowProjection = glm::perspective(glm::radians(90.0f), aspect, CUBE_MAP_NEAR_PLANE, CUBE_MAP_FAR_PLANE);
     std::vector<glm::mat4> shadowTransforms;
     shadowTransforms.push_back(cubeShadowProjection * glm::lookAt(BulbLight.pos, BulbLight.pos + glm::vec3(1.0, 0.0, 0.0),
@@ -144,19 +162,19 @@ int main() {
         projection = glm::perspective(glm::radians(90.f), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
 
         // 2. Compute light view matrix
-        //printObject(MoonLight.dir);
+        //printObject(MoonLight.dir); glm::vec3(0.0f, 0.0f, 0.0f)
         //glm::mat4 lightView = glm::lookAt(MoonLight.pos, MoonLight.pos + MoonLight.dir, glm::vec3(0.0f, 1.0f, 0.0f));
         glm::vec3 moonPosition = MoonLight.pos;
         moonPosition.z = -Camera.Position.z;
         moonPosition.y = Camera.Position.y;
-        glm::mat4 lightView = glm::lookAt(moonPosition, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        glm::mat4 lightView = glm::lookAt(MoonLight.pos, MoonLight.pos + MoonLight.dir, glm::vec3(0.0f, 1.0f, 0.0f));
 
         glm::mat4 lightProjection;
-        float orthoHalfSize = 400.0f; 
+        float orthoHalfSize = 1000.0f; 
         lightProjection = glm::ortho(
             -orthoHalfSize, orthoHalfSize,
             -orthoHalfSize, orthoHalfSize,
-            1.f, 4000.0f 
+            2000.f, 10000.0f 
         );
 
         
@@ -174,11 +192,14 @@ int main() {
         glClearBufferfv(GL_COLOR, 0, bgd);
         glClear(GL_DEPTH_BUFFER_BIT);
 
+        
 
         for (const auto& obj : objs)
         {
             obj->renderloop(projectedLightSpaceMatrix);
         }
+
+        skybox.renderloop(projectedLightSpaceMatrix);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

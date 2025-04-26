@@ -95,10 +95,10 @@ public:
 		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
 		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
 
-		glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(Sun.pos));
-		glUniform3fv(glGetUniformLocation(program, "viewPos"), 1, glm::value_ptr(Camera.Position));
+		//glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(Sun.pos));
+		//glUniform3fv(glGetUniformLocation(program, "viewPos"), 1, glm::value_ptr(Camera.Position));
 		//glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(lightDirection));
-		glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(Sun.dir));
+		//glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(Sun.dir));
 
 		glUseProgram(program);
 

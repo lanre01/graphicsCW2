@@ -20,7 +20,7 @@ uniform vec3 ambient;
 uniform vec3 diffuse;
 uniform vec3 specular;
 uniform float shininess;
-
+uniform float opacity;
 
 uniform vec3 bulbColor;
 uniform vec3 bulbPos;
@@ -154,7 +154,7 @@ void main()
     vec3 lighting = CalculatePositionalIllumination();
     vec3 finalColor = lighting;
     
-    fColour = vec4(finalColor, 1.f);
+    fColour = vec4(finalColor, opacity);
     //fColour = vec4(bulbColor, 1.0); 
 }
 

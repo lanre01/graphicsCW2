@@ -51,7 +51,11 @@ glm::mat4 lightProjection;
 glm::mat4 lightView;
 glm::mat4 projectedLightSpaceMatrix;
 
-Light Sun;
+bool initialMouse = true;
+float lastX = (float)WIDTH / 2.0;
+float lastY = (float)HEIGHT / 2.0;
+
+//Light Sun;
 Light BulbLight;
 Light MoonLight;
 
@@ -84,6 +88,30 @@ void mouseClickCallback(GLFWwindow* window, int button, int action, int mods)
     }
 }
 
+
+void mouseCallBack(GLFWwindow* window, double xIn, double yIn)
+{
+
+    float xpos = static_cast<float>(xIn);
+    float ypos = static_cast<float>(yIn);
+    if (initialMouse)
+    {
+        lastX = xpos;
+        lastY = ypos;
+        initialMouse = false;
+    }
+
+    float xoffset = xpos - lastX;
+    float yoffset = lastY - ypos; // reversed since y-coordinates go from bottom to top
+
+    lastX = xpos;
+    lastY = ypos;
+
+    mouse = true;
+    MoveAndOrientCamera(Camera, glm::vec3(0.f), cam_dist, xoffset, yoffset);
+    mouse = false;
+}
+
 void setupMouseClickProcessing(GLFWwindow* window)
 {
     glfwSetMouseButtonCallback(window, mouseClickCallback);
@@ -110,7 +138,7 @@ void processKeyboard(GLFWwindow* window)
 
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
     {
-        Sun.dir = Camera.Front;
+        //Sun.dir = Camera.Front;
         //Sun.pos = Camera.Position;
     }
 
@@ -144,21 +172,21 @@ void processKeyboard(GLFWwindow* window)
 
     if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS)
     {
-        Sun.updateLightPos(glm::vec3(1, 0, 0));
+        //Sun.updateLightPos(glm::vec3(1, 0, 0));
 
-        std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
+        //std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
     }
 
     if (glfwGetKey(window, GLFW_KEY_Y) == GLFW_PRESS)
     {
-        Sun.updateLightPos(glm::vec3(0, 1, 0));
-        std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
+        //Sun.updateLightPos(glm::vec3(0, 1, 0));
+        //std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
     }
 
     if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS)
     {
-        Sun.updateLightPos(glm::vec3(0, 0, 1));
-        std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
+        //Sun.updateLightPos(glm::vec3(0, 0, 1));
+        //std::cout << Sun.pos.x << "," << Sun.pos.y << "," << Sun.pos.z << std::endl;
     }
 
     // Handle camera zoom in (R key)

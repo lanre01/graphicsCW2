@@ -48,16 +48,23 @@ void InitCamera(SCamera& in)
 
 float cam_dist = 1200.f;
 
+bool mouse = false;
 
 void MoveAndOrientCamera(
     SCamera& in, glm::vec3 target,
     float distance, float xoffset,
     float yoffset)
 {
-    // Update Yaw and Pitch based on input
-    in.Yaw += xoffset * in.MovementSpeed; // Rotate horizontally
-    in.Pitch += yoffset * in.MovementSpeed; // Rotate vertically
-
+    if (!mouse)
+    {
+        // Update Yaw and Pitch based on input
+        in.Yaw += xoffset * in.MovementSpeed; // Rotate horizontally
+        in.Pitch += yoffset * in.MovementSpeed; // Rotate vertically
+    }
+    else {
+        in.Yaw += xoffset * in.MouseSensitivity; // Rotate horizontally
+        in.Pitch += yoffset * in.MouseSensitivity; // Rotate vertically
+    }
     // Clamp Pitch to avoid flipping
     if (in.Pitch > 89.0f)
         in.Pitch = 89.0f;

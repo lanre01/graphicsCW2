@@ -106,7 +106,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>STB_IMAGE_IMPLEMENTATION;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>STB_IMAGE_RESIZE_IMPLEMENTATION;STB_IMAGE_IMPLEMENTATION;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
@@ -146,6 +146,8 @@
     <ClInclude Include="..\include\shader.h" />
     <ClInclude Include="..\include\shadow.h" />
     <ClInclude Include="..\include\stb_image.h" />
+    <ClInclude Include="..\include\stb_image_resize.h" />
+    <ClInclude Include="..\include\stb_image_write.h" />
     <ClInclude Include="..\include\texture.h" />
     <ClInclude Include="..\include\tiny_obj_loader.h" />
     <ClInclude Include="..\include\Utility.h" />
@@ -167,6 +169,8 @@
     <None Include="bus.vert" />
     <None Include="desert.frag" />
     <None Include="desert.vert" />
+    <None Include="floor.frag" />
+    <None Include="floor.vert" />
     <None Include="house.frag" />
     <None Include="house.vert" />
     <None Include="moon.frag" />
@@ -178,6 +182,8 @@
     <None Include="pointShadow.vert" />
     <None Include="shadow.frag" />
     <None Include="shadow.vert" />
+    <None Include="skybox.frag" />
+    <None Include="skybox.vert" />
     <None Include="temp.frag" />
     <None Include="temp.vert" />
     <None Include="terrain.frag" />

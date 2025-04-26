@@ -123,7 +123,7 @@ float CalculateSpotIllumination()
 void main()
 {
     
-    float phong = CalculateDirectionalIllumination();
+    //float phong = CalculateDirectionalIllumination();
 
     //fColour = vec4(phong * col.rgb * lightColor, col.a);
     //fColour = vec4(1.f, 0.f, 0.f, 1.f);

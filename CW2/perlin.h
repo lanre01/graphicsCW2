@@ -62,7 +62,7 @@ public:
         glUniform3fv(glGetUniformLocation(program, "lightPos"), 1, glm::value_ptr(lightPos));
         glUniform3fv(glGetUniformLocation(program, "camPos"), 1, glm::value_ptr(Camera.Position));
         glUniform3fv(glGetUniformLocation(program, "lightDirection"), 1, glm::value_ptr(lightDirection));
-        glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(Sun.col));
+        //glUniform3fv(glGetUniformLocation(program, "lightColor"), 1, glm::value_ptr(Sun.col));
 
         glBindVertexArray(VAOs[VAOId]);
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
