@@ -3,7 +3,7 @@
 
 
 
-class PTerrain {
+/*class PTerrain {
 public:
     GLuint program;
     GLuint texture;
@@ -126,4 +126,4 @@ private:
             }
         }
     }
-};
+};*/

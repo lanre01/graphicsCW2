@@ -128,7 +128,7 @@ void CreateSphere(int num_segments, int num_rings, float radius,
 
 
 
-void renderSphere()
+/*void renderSphere()
 {
     GLuint program = CompileShader("moon.vert", "moon.frag");
     GLuint texture = setup_texture("Textures/moon_texture.jpg");
@@ -207,7 +207,7 @@ void renderSphere()
     glfwTerminate();
 }
 
-
+*/
 
 
 

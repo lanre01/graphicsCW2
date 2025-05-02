@@ -127,5 +127,5 @@ void main()
 
     //fColour = vec4(phong * col.rgb * lightColor, col.a);
     //fColour = vec4(1.f, 0.f, 0.f, 1.f);
-    fColour = col;
+    fColour = vec4(1.f, 1.f, 0.f, 1.f);
 }

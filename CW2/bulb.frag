@@ -32,136 +32,96 @@ uniform float bulbEfficiency;
 
 
 
-float PI = 3.142;
+float metallic = 0.0;
+float roughness = 0.0;
+float ao = 1.0;
+float moonIntensity = 20;
+float PI = 3.14159265359;
 
-float shadowOnFragment(vec4 FragPosProjectedLightSpaceMatrix)
+
+vec3 fresnelSchlick(float cosTheta, vec3 F0)
 {
-    vec3 ndc = FragPosProjectedLightSpaceMatrix.xyz / FragPosProjectedLightSpaceMatrix.w;
-    vec3 ss = (ndc + 1) * 0.5;
-
-    float fragDepth = ss.z;
-    
-    float litDepth = texture(shadowMap, ss.xy).r;
-
-    vec3 Nnor = normalize(nor);
-    vec3 NtoLight = normalize(-lightDirection);
-    float bias = max(0.05 * (1.0 - dot(Nnor, NtoLight)), 0.005);
-
-    float shadow = 0.0f;
-    shadow = fragDepth > (litDepth + bias) ? 1.0 : 0.0;
-
-    if(fragDepth > 1)
-        shadow = 0.0f;
-
-    return shadow;
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
-vec3 CalculateDirectionalIllumination()
+float DistributionGGX(vec3 N, vec3 H, float a)
 {
-    // --- Normalize vectors ---
-    vec3 Nnor = normalize(nor);
-    vec3 Nto_light = normalize(-lightDirection); // Direction TO light
-    
-   
-    
-    // --- Ambient (texture * ambient uniform) ---
-    vec3 ambientTerm = ambient; 
-    
-    // --- Diffuse (Lambertian) ---
-    float diffuseFactor = max(0.0, dot(Nnor, Nto_light));
-    vec3 diffuseTerm = diffuse * diffuseFactor;
-    
-    // --- Specular (Blinn-Phong) ---
-    vec3 viewDir = normalize(camPos - FragPosWorldSpace);
-    vec3 halfwayDir = normalize(Nto_light + viewDir);
-    float specularFactor = pow(max(dot(Nnor, halfwayDir), 0.0), shininess);
-    vec3 specularTerm = specular * specularFactor;
-    
-    // --- Shadow Calculation ---
-    float shadow = shadowOnFragment(FragPosProjectedLightSpaceMatrix);
-    
-    // --- Final Lighting ---
-    vec3 lighting = ambientTerm + (1.0 - shadow) * (diffuseTerm + specularTerm);
-    
-    return lighting;
+    float a2     = a*a;
+    float NdotH  = max(dot(N, H), 0.0);
+    float NdotH2 = NdotH*NdotH;
+	
+    float nom    = a2;
+    float denom  = (NdotH2 * (a2 - 1.0) + 1.0);
+    denom        = PI * denom * denom;
+	
+    return nom / denom;
 }
 
-vec3 CalculatePositionalIllumination() {
-    vec3 Nnor = -normalize(nor);  // Flip normals for bulb
-    vec3 lightDir = normalize((bulbPos + 0.01*Nnor) - FragPosWorldSpace);
-    float distance = length(bulbPos - FragPosWorldSpace);
-    
-    if (distance > bulbLightRadius) return vec3(0.0);
-
-    float attenuation = bulbPower / (4.0 * PI * distance * distance) * bulbEfficiency;
-
-    // Lighting terms
-    vec3 ambientTerm = ambient * bulbColor;
-    
-    float diffuseFactor = max(0.0, dot(Nnor, lightDir));
-    vec3 diffuseTerm = diffuse * bulbColor * diffuseFactor;
-    
-    vec3 viewDir = normalize(camPos - FragPosWorldSpace);
-    vec3 halfwayDir = normalize(lightDir + viewDir);
-    float specularFactor = pow(max(0.0, dot(Nnor, halfwayDir)), shininess*shininess);
-    vec3 specularTerm = specular * bulbColor * specularFactor;
-
-    // Combine with attenuation
-    return (ambientTerm + diffuseTerm + specularTerm) * attenuation;
-}
-
-float CalculateSpotIllumination()
+float GeometrySchlickGGX(float NdotV, float k)
 {
-    float ambient = 0.1;
-
-    vec3 Nnor = normalize(nor);
-    vec3 Nto_light = normalize(lightPos - FragPosWorldSpace);
-    float diffuse = max(0.0, dot(Nnor, Nto_light));
-
-    vec3 Nfrom_light = -Nto_light; 
-    vec3 NrefLight = reflect(-Nfrom_light, Nnor);
-    vec3 camDirection = camPos - FragPosWorldSpace;
-    
-    vec3 NcamDirection = normalize(camDirection);
-
-
-    
-    float specular = pow(max(dot(NcamDirection, NrefLight), 0.0), 128.0);
-    float d = length(lightPos - FragPosWorldSpace);
-    
-    float attenuation = 1.0 / (1.0 + (0.05 * d) + (0.002 * pow(d, 2)));
-
-    float phi = cos(radians(15.f));
-    vec3 NSpotDir =  normalize(lightDirection);
-    float theta = dot(Nfrom_light, NSpotDir);
-    float phong;
-    if (theta > phi)
-    {
-        phong =  (ambient + diffuse + specular) * attenuation;
-    }
-    else 
-    {
-        phong = ambient * attenuation;
-    }
-
-    return phong;
-
+    float nom   = NdotV;
+    float denom = NdotV * (1.0 - k) + k;
+	
+    return nom / denom;
+}
+  
+float GeometrySmith(vec3 N, vec3 V, vec3 L, float k)
+{
+    float NdotV = max(dot(N, V), 0.0);
+    float NdotL = max(dot(N, L), 0.0);
+    float ggx1 = GeometrySchlickGGX(NdotV, k);
+    float ggx2 = GeometrySchlickGGX(NdotL, k);
+	
+    return ggx1 * ggx2;
 }
 
 void main()
 {
-    //vec3 lighting = CalculateDirectionalIllumination();
-    vec3 lighting = CalculatePositionalIllumination();
-    vec3 finalColor = lighting;
+
+    vec3 F0 = vec3(0.04);
+    vec3 albedo = vec3(1.0, 1.0, 1.0);
+    vec3 N = normalize(nor); 
+    vec3 V = normalize(camPos - FragPosWorldSpace);
+    F0 = mix(F0, albedo, metallic);
+
+    vec3 L = normalize(bulbPos - FragPosWorldSpace);
+    vec3 H = normalize(V + L);
+    float distance = length(bulbPos - FragPosWorldSpace);
+    float attenuation = (bulbPower / (distance * distance)) * bulbEfficiency;
+
+    attenuation = clamp(attenuation, 0.0, 1.0);
+    float falloff = 1.0 - smoothstep(bulbLightRadius*0.8, bulbLightRadius, distance);
+    attenuation *= falloff;
+
+    vec3 radiance = bulbColor * attenuation;
+
+    vec3 F = fresnelSchlick(max(dot(H, V), 0.0), F0);
+    float NDF = DistributionGGX(N, H, roughness);       
+    float G   = GeometrySmith(N, V, L, roughness);   
+    vec3 numerator = NDF * G * F;
+    float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0)  + 0.0001;
+    vec3 specular = numerator / denominator;  
+    vec3 kS = F;
+    vec3 kD = vec3(1.0) - kS;
+    kD *= 1.0 - metallic;	
+    float NdotL = max(dot(N, L), 0.0);        
+    vec3 Lo = (kD * albedo / PI + specular) * radiance * NdotL;
     
-    fColour = vec4(finalColor, opacity);
-    //fColour = vec4(bulbColor, 1.0); 
+    vec3 emission = bulbColor * 2.0;
+    vec3 ambient = vec3(0.1) * albedo * ao;
+    vec3 color   = ambient + Lo + emission; 
+
+    fColour = vec4(color, opacity);
 }
 
-/*
-vec3 tonemapped = lighting / (lighting + vec3(1.0));
-fColour = vec4(tonemapped, 1.0);
-*/
+
+
+
+
+
+
+
+
 
 
 

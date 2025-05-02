@@ -17,17 +17,13 @@
 
 
 //light direction variable here
-glm::vec3 lightDirection = glm::vec3(0.1f, -0.81f, -0.61f);
+//glm::vec3 lightDirection = glm::vec3(0.1f, -0.81f, -0.61f);
 //glm::vec3 lightPos = glm::vec3(2.f, 6.f, 7.f);
 
-glm::vec3 lightPos = glm::vec3(2.f, 6.f, 7.f);
+//glm::vec3 lightPos = glm::vec3(2.f, 6.f, 7.f);
 //glm::vec3 lightPos = glm::vec3(1000.f, -1000.f, 10000.0f);
 
 
-#define NUM_BUFFERS 5
-#define NUM_VAOS 5
-GLuint Buffers[NUM_BUFFERS];
-GLuint VAOs[NUM_VAOS];
 
 #define WIDTH 1024
 #define HEIGHT 768
@@ -38,7 +34,7 @@ GLuint VAOs[NUM_VAOS];
 #define FAR_POINT 10000.f
 #define KEYBOARD_SPEED 0.1f 
 #define CAMERA_SPEED 1.f
-
+#define PERSPECTIVE_ANGLE 90.f
 constexpr float CUBE_MAP_FAR_PLANE = 2000.f;
 constexpr float CUBE_MAP_NEAR_PLANE = 1.f;
 
@@ -47,9 +43,9 @@ SCamera Camera;
 GLFWwindow* window;
 glm::mat4 view;
 glm::mat4 projection;
-glm::mat4 lightProjection;
-glm::mat4 lightView;
-glm::mat4 projectedLightSpaceMatrix;
+//glm::mat4 lightProjection;
+//glm::mat4 lightView;
+//glm::mat4 projectedLightSpaceMatrix;
 
 bool initialMouse = true;
 float lastX = (float)WIDTH / 2.0;
@@ -127,7 +123,7 @@ void processKeyboard(GLFWwindow* window)
     bool cam_changed = false;
 
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
-        lightDirection = Camera.Front; // you can also update lightPos here if you want
+        //lightDirection = Camera.Front; // you can also update lightPos here if you want
         /*Sun.dir = Camera.Front; // you can also update lightPos here if you want
         std::cout << "Camera Front Direction ";
         std::cout << Camera.Front.x << "," << Camera.Front.y << "," << Camera.Front.z << std::endl;
@@ -212,4 +208,16 @@ void processKeyboard(GLFWwindow* window)
         MoveAndOrientCamera(Camera, glm::vec3(0.f, 0.f, 0.f), cam_dist, x_offset, y_offset);
         //updateCameraPosition(glm::vec3(x_offset, y_offset, cam_dist), Camera);
     }
+}
+
+
+glm::mat4 getViewMatrices(SCamera& in)
+{
+    return glm::lookAt(in.Position, in.Position + in.Front, in.Up);
+}
+
+glm::mat4 getProjectionMatrix(SCamera& in)
+{
+    return glm::perspective(glm::radians(PERSPECTIVE_ANGLE), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
+
 }

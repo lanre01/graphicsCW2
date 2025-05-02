@@ -1,0 +1,52 @@
+# Material for street_light:street_light1
+newmtl street_light:street_light1SG
+Ka 0.2 0.2 0.2  # Ambient color
+Kd 0.8 0.8 0.8  # Diffuse color
+Ks 1.0 1.0 1.0  # Specular color
+Ns 50.0         # Shininess
+d 1.0           # Opacity (1.0 = fully visible)
+map_Kd texture_street_light1.jpg # Diffuse texture
+
+# Material for street_light:lamp_1
+newmtl street_light:lamp_1SG
+Ka 0.3 0.3 0.1
+Kd 1.0 0.8 0.3
+Ks 0.7 0.7 0.5
+Ns 80.0
+d 1.0
+map_Kd texture_lamp_1.jpg
+
+# Material for street_light:lamp_2
+newmtl street_light:lamp_2SG
+Ka 0.2 0.2 0.2
+Kd 0.7 0.6 0.5
+Ks 0.6 0.6 0.6
+Ns 60.0
+d 1.0
+map_Kd texture_lamp_2.jpg
+
+# Material for street_light:lamp_3
+newmtl street_light:lamp_3SG
+Ka 0.2 0.2 0.2
+Kd 0.9 0.9 0.7
+Ks 0.8 0.8 0.8
+Ns 70.0
+d 1.0
+map_Kd texture_lamp_3.jpg
+
+# Material for street_light:pSphere1
+newmtl street_light:street_light:pSphere1SG
+Ka 0.1 0.1 0.1
+Kd 0.5 0.5 0.5
+Ks 0.9 0.9 0.9
+Ns 90.0
+d 1.0
+map_Kd texture_pSphere1.jpg
+
+newmtl default
+Ka 0.2 0.2 0.2  # Ambient color
+Kd 0.7 0.7 0.7  # Diffuse color
+Ks 0.5 0.5 0.5  # Specular color
+Ns 30.0         # Shininess
+d 1.0           # Opacity (1.0 = fully visible)
+map_Kd texture_default.jpg # Diffuse texture

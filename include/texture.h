@@ -30,7 +30,12 @@ GLuint setup_texture(const char* filename)
 	unsigned char* pxls = stbi_load(filename, &w, &h, &chan, 0);
 	if (pxls)
 	{
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, pxls);
+		if (chan <= 1) {
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, w, h, 0, GL_RED, GL_UNSIGNED_BYTE, pxls);
+		}
+		else {
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, pxls);
+		}
 		std::cout << filename << " texture read" << std::endl;
 	}
 	glGenerateMipmap(GL_TEXTURE_2D);

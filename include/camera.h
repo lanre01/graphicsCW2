@@ -46,6 +46,9 @@ void InitCamera(SCamera& in)
     in.Pitch = 30.0f;
 }
 
+
+
+
 float cam_dist = 1200.f;
 
 bool mouse = false;

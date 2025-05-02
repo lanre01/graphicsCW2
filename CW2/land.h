@@ -1,6 +1,6 @@
 #include <Utility.h>
 
-class Land {
+/*class Land {
 public:
     GLuint program;
     GLuint texture;
@@ -219,4 +219,4 @@ public:
 	glm::vec3 getPosition() { return glm::vec3(x, y, z); }
 
 
-};
+};*/
