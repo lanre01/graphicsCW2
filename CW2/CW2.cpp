@@ -133,7 +133,7 @@ int main() {
     x = 260.5, y = 239.8, z = -205.f;
 
     MoonLight.init(glm::vec3(25.0f, 1036.0f, 2319.0f), glm::vec3(1.f, 0.f, 0.f), glm::vec3(1));
-    BulbLight.init(glm::vec3(0,400.7,-220.f), glm::vec3(0), glm::vec3(1.0, 0.85, 0.3));
+    BulbLight.init(glm::vec3(0,400.7,-260.f), glm::vec3(0), glm::vec3(1.0, 0.85, 0.3));
     //glm::vec3(1.0, 0.85, 0.3)
     // vec3(512.0f, 400.0f, -126.f) (563.0f, 60.0f, -126.f)
     //objs.push_back(std::make_unique<Terrain>(view, projection, Camera, MoonLight));
@@ -142,6 +142,7 @@ int main() {
     SkyBox skybox = SkyBox(view, projection, Camera, &MoonLight);
     skybox.setSkyBoxMap(skyboxTexture);
     skybox.init();
+    ReflectiveCube* mirror = new ReflectiveCube(view, projection, Camera, &MoonLight, &objs);
 
     objs.push_back(std::make_unique<Tree>(view, projection, Camera, &MoonLight));
     objs.push_back(std::make_unique<House>(view, projection, Camera, &MoonLight));
@@ -171,6 +172,7 @@ int main() {
         obj->init();
     }
 
+    mirror->init();
 
     glEnable(GL_DEPTH_TEST);
     float aspect = (float)SH_MAP_WIDTH/ (float)SH_MAP_HEIGHT;
@@ -238,7 +240,7 @@ int main() {
         //saveCascadeShadowMapToBitmaps(cascadeShadow.Texture, SH_MAP_WIDTH, SH_MAP_HEIGHT, lightMatrices.size(), "CascadeShadows");
         
         view = glm::lookAt(Camera.Position, Camera.Position + Camera.Front, Camera.Up);
-        projection = glm::perspective(glm::radians(90.f), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
+        projection = glm::perspective(glm::radians(45.f), (float)WIDTH / (float)HEIGHT, NEAR_POINT, FAR_POINT);
 
 
         // 2. Compute light view matrix
@@ -273,7 +275,7 @@ int main() {
         glClear(GL_DEPTH_BUFFER_BIT);
 
         
-
+        mirror->renderloop(projectedLightSpaceMatrix, shadowCascadeLevels, cascadeShadow.Texture);
         for (const auto& obj : objs)
         {
             obj->renderloop(projectedLightSpaceMatrix, shadowCascadeLevels, cascadeShadow.Texture);

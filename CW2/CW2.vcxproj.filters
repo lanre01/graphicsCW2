@@ -211,5 +211,11 @@
     <None Include="transparentCube.frag">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="mirror.vert">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="mirror.frag">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

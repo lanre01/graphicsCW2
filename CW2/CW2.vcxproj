@@ -180,6 +180,8 @@
     <None Include="house.vert" />
     <None Include="lamp.frag" />
     <None Include="Lamp.vert" />
+    <None Include="mirror.frag" />
+    <None Include="mirror.vert" />
     <None Include="moon.frag" />
     <None Include="moon.vert" />
     <None Include="phong.frag" />

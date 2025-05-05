@@ -47,7 +47,7 @@ public:
 	House(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light* light)
 		: Objects(view, projection, camera, light)
 	{
-		x = 57.0f, y = 45.f, z = -10.0f, scale = 1.0f;
+		x = 57.0f, y = 45.f, z = -10.0f, scale = 1.20f;
 	}
 	void init() 
 	{
@@ -2417,7 +2417,7 @@ private:
 		for (int x = 0; x < width; x++) {
 			for (int y = middle_y - thickness / 2; y < middle_y + thickness / 2; y++) {
 				int idx = (y * width + x) * 4;
-				data[idx + 0] = 0;   // R
+				data[idx + 0] = 255;   // R
 				data[idx + 1] = 0;   // G
 				data[idx + 2] = 0;   // B
 				data[idx + 3] = 255; // A (opaque)
@@ -2429,7 +2429,7 @@ private:
 		for (int y = 0; y < height; y++) {
 			for (int x = middle_x - thickness / 2; x < middle_x + thickness / 2; x++) {
 				int idx = (y * width + x) * 4;
-				data[idx + 0] = 0;   // R
+				data[idx + 0] = 255;   // R
 				data[idx + 1] = 0;   // G
 				data[idx + 2] = 0;   // B
 				data[idx + 3] = 255; // A (opaque)
@@ -2511,6 +2511,305 @@ private:
 				sortedVerticesArray.push_back(tri.bitangents[v].z);
 			}
 		}
+	}
+};
+
+class ReflectiveCube : public Objects {
+	float x, y, z, scaleX, scaleY, scaleZ;
+public:
+	std::vector<float> verticesArray;
+	GLuint reflectionFBO;        // Framebuffer for reflection
+	GLuint reflectionTexture;    // Texture to store reflection
+	GLuint reflectionDepth;      // Depth buffer for reflection
+	int reflectionWidth;         // Width of reflection texture
+	int reflectionHeight;        // Height of reflection texture
+
+	// Store scene objects that should be reflected
+	std::vector<std::unique_ptr<Objects>>* sceneObjects;
+
+	ReflectiveCube(glm::mat4& view, glm::mat4& projection, SCamera& camera, Light* light,
+		std::vector<std::unique_ptr<Objects>>* objects)
+		: Objects(view, projection, camera, light), sceneObjects(objects)
+	{
+		// Small in x-axis, stretched in y and z
+		x = -600.f, y = 210.f, z = 0.f, scaleX = 0.3f, scaleY = 300.0f, scaleZ = 500.0f;
+
+		// Resolution of reflection texture
+		reflectionWidth = 1024;
+		reflectionHeight = 1024;
+
+		// Same cube vertices as before
+		verticesArray = {
+			// Back Face (-Z) - Black
+			-0.5f, -0.5f, -0.5f,  0.f, 0.f, -1.f,  0.0f, 0.0f,  1,0,0,  0,1,0,
+			 0.5f, -0.5f, -0.5f,  0.f, 0.f, -1.f,  1.0f, 0.0f,  1,0,0,  0,1,0,
+			 0.5f,  0.5f, -0.5f,  0.f, 0.f, -1.f,  1.0f, 1.0f,  1,0,0,  0,1,0,
+			 0.5f,  0.5f, -0.5f,  0.f, 0.f, -1.f,  1.0f, 1.0f,  1,0,0,  0,1,0,
+			-0.5f,  0.5f, -0.5f,  0.f, 0.f, -1.f,  0.0f, 1.0f,  1,0,0,  0,1,0,
+			-0.5f, -0.5f, -0.5f,  0.f, 0.f, -1.f,  0.0f, 0.0f,  1,0,0,  0,1,0,
+
+			// Front Face (+Z) - Black
+			-0.5f, -0.5f,  0.5f,  0.f, 0.f, 1.f,  0.0f, 0.0f,  1,0,0,  0,1,0,
+			 0.5f, -0.5f,  0.5f,  0.f, 0.f, 1.f,  1.0f, 0.0f,  1,0,0,  0,1,0,
+			 0.5f,  0.5f,  0.5f,  0.f, 0.f, 1.f,  1.0f, 1.0f,  1,0,0,  0,1,0,
+			 0.5f,  0.5f,  0.5f,  0.f, 0.f, 1.f,  1.0f, 1.0f,  1,0,0,  0,1,0,
+			-0.5f,  0.5f,  0.5f,  0.f, 0.f, 1.f,  0.0f, 1.0f,  1,0,0,  0,1,0,
+			-0.5f, -0.5f,  0.5f,  0.f, 0.f, 1.f,  0.0f, 0.0f,  1,0,0,  0,1,0,
+
+			// Left Face (-X) - Black
+			-0.5f,  0.5f,  0.5f, -1.f, 0.f, 0.f,  1.0f, 1.0f,  0,0,-1,  0,1,0,
+			-0.5f,  0.5f, -0.5f, -1.f, 0.f, 0.f,  0.0f, 1.0f,  0,0,-1,  0,1,0,
+			-0.5f, -0.5f, -0.5f, -1.f, 0.f, 0.f,  0.0f, 0.0f,  0,0,-1,  0,1,0,
+			-0.5f, -0.5f, -0.5f, -1.f, 0.f, 0.f,  0.0f, 0.0f,  0,0,-1,  0,1,0,
+			-0.5f, -0.5f,  0.5f, -1.f, 0.f, 0.f,  1.0f, 0.0f,  0,0,-1,  0,1,0,
+			-0.5f,  0.5f,  0.5f, -1.f, 0.f, 0.f,  1.0f, 1.0f,  0,0,-1,  0,1,0,
+
+			// Right Face (+X) - Reflective
+			 0.5f,  0.5f,  0.5f,  1.f, 0.f, 0.f,  0.0f, 1.0f,  0,0,1,  0,1,0,
+			 0.5f,  0.5f, -0.5f,  1.f, 0.f, 0.f,  1.0f, 1.0f,  0,0,1,  0,1,0,
+			 0.5f, -0.5f, -0.5f,  1.f, 0.f, 0.f,  1.0f, 0.0f,  0,0,1,  0,1,0,
+			 0.5f, -0.5f, -0.5f,  1.f, 0.f, 0.f,  1.0f, 0.0f,  0,0,1,  0,1,0,
+			 0.5f, -0.5f,  0.5f,  1.f, 0.f, 0.f,  0.0f, 0.0f,  0,0,1,  0,1,0,
+			 0.5f,  0.5f,  0.5f,  1.f, 0.f, 0.f,  0.0f, 1.0f,  0,0,1,  0,1,0,
+
+			 // Bottom Face (-Y) - Black
+			 -0.5f, -0.5f, -0.5f,  0.f, -1.f, 0.f,  0.0f, 0.0f,  1,0,0,  0,0,1,
+			  0.5f, -0.5f, -0.5f,  0.f, -1.f, 0.f,  1.0f, 0.0f,  1,0,0,  0,0,1,
+			  0.5f, -0.5f,  0.5f,  0.f, -1.f, 0.f,  1.0f, 1.0f,  1,0,0,  0,0,1,
+			  0.5f, -0.5f,  0.5f,  0.f, -1.f, 0.f,  1.0f, 1.0f,  1,0,0,  0,0,1,
+			 -0.5f, -0.5f,  0.5f,  0.f, -1.f, 0.f,  0.0f, 1.0f,  1,0,0,  0,0,1,
+			 -0.5f, -0.5f, -0.5f,  0.f, -1.f, 0.f,  0.0f, 0.0f,  1,0,0,  0,0,1,
+
+			 // Top Face (+Y) - Black
+			 -0.5f,  0.5f, -0.5f,  0.f, 1.f, 0.f,  0.0f, 0.0f,  1,0,0,  0,0,-1,
+			  0.5f,  0.5f, -0.5f,  0.f, 1.f, 0.f,  1.0f, 0.0f,  1,0,0,  0,0,-1,
+			  0.5f,  0.5f,  0.5f,  0.f, 1.f, 0.f,  1.0f, 1.0f,  1,0,0,  0,0,-1,
+			  0.5f,  0.5f,  0.5f,  0.f, 1.f, 0.f,  1.0f, 1.0f,  1,0,0,  0,0,-1,
+			 -0.5f,  0.5f,  0.5f,  0.f, 1.f, 0.f,  0.0f, 1.0f,  1,0,0,  0,0,-1,
+			 -0.5f,  0.5f, -0.5f,  0.f, 1.f, 0.f,  0.0f, 0.0f,  1,0,0,  0,0,-1,
+		};
+	}
+
+	void init() override
+	{
+		glCreateBuffers(1, &buffer);
+		glGenVertexArrays(1, &vertexArray);
+
+		program = CompileShader("mirror.vert", "mirror.frag");
+
+		// Setup the reflection framebuffer
+		setupReflectionFBO();
+
+		glNamedBufferStorage(buffer, verticesArray.size() * sizeof(float), verticesArray.data(), 0);
+		glBindVertexArray(vertexArray);
+		glBindBuffer(GL_ARRAY_BUFFER, buffer);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(float), (void*)0);
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(float), (void*)(3 * sizeof(float)));//normal
+		glEnableVertexAttribArray(1);
+		glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 14 * sizeof(float), (void*)(6 * sizeof(float))); //texture
+		glEnableVertexAttribArray(2);
+		glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(float), (void*)(8 * sizeof(float))); //tangent
+		glEnableVertexAttribArray(3);
+		glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, 14 * sizeof(float), (void*)(11 * sizeof(float))); //bitangent
+		glEnableVertexAttribArray(4);
+		glBindVertexArray(0);
+	}
+
+	void setupReflectionFBO()
+	{
+		// Create FBO
+		glGenFramebuffers(1, &reflectionFBO);
+		glBindFramebuffer(GL_FRAMEBUFFER, reflectionFBO);
+
+		// Create texture for color buffer
+		glGenTextures(1, &reflectionTexture);
+		glBindTexture(GL_TEXTURE_2D, reflectionTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, reflectionWidth, reflectionHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, reflectionTexture, 0);
+
+		// Create renderbuffer for depth
+		glGenRenderbuffers(1, &reflectionDepth);
+		glBindRenderbuffer(GL_RENDERBUFFER, reflectionDepth);
+		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT, reflectionWidth, reflectionHeight);
+		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, reflectionDepth);
+
+		// Check FBO status
+		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+			std::cout << "ERROR: Reflection Framebuffer not complete!" << std::endl;
+
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
+	void renderReflection(const glm::mat4& projectedLightSpaceMatrix, std::vector<float>& shadowCascadeLevels,
+		const unsigned int cascadeTexture)
+	{
+		// Only render reflection if we have scene objects
+		if (!sceneObjects || sceneObjects->empty())
+			return;
+
+		// Bind reflection framebuffer
+		glBindFramebuffer(GL_FRAMEBUFFER, reflectionFBO);
+		glViewport(0, 0, reflectionWidth, reflectionHeight);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+		// Calculate reflection plane in world space (right face)
+		// For +X face, normal is (1, 0, 0) in object space
+		glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+
+		// Transform normal to world space
+		glm::vec3 normal = glm::normalize(glm::mat3(glm::transpose(glm::inverse(model))) * glm::vec3(1.0f, 0.0f, 0.0f));
+
+		// Point on the reflection plane (center of right face)
+		glm::vec3 planePoint = glm::vec3(model * glm::vec4(0.5f, 0.0f, 0.0f, 1.0f));
+
+		// Distance from origin to plane
+		float d = -glm::dot(normal, planePoint);
+
+		// Reflection plane in homogeneous coordinates
+		glm::vec4 reflectionPlane = glm::vec4(normal, d);
+
+		// Calculate reflection matrix
+		glm::mat4 reflectionMat = makeReflectionMatrix(reflectionPlane); //glm::reflect(glm::mat4(1.0f), reflectionPlane);
+
+		// Store original camera position
+		glm::vec3 origCamPos = camera.Position;
+		glm::mat4 origView = view;
+
+		// Calculate reflected camera position
+		glm::vec3 reflectedCamPos = glm::vec3(reflectionMat * glm::vec4(origCamPos, 1.0f));
+
+		// Create view matrix for reflected camera
+		glm::mat4 reflectionView = glm::lookAt(
+			reflectedCamPos,
+			reflectedCamPos + camera.Front,  // Keep looking in same direction
+			-camera.Up                       // Flip up vector
+		);
+
+		// Update view matrix temporarily
+		view = reflectionView;
+
+		// Render scene objects from reflected viewpoint
+		for (int i = 0; i < sceneObjects->size(); i++) {
+			
+
+			//sceneObjects->at(i)->renderloop(projectedLightSpaceMatrix, shadowCascadeLevels, cascadeTexture);
+			// Skip rendering the cube itself in the reflection
+			if (sceneObjects->at(i).get() != this) {
+				sceneObjects->at(i)->renderloop(projectedLightSpaceMatrix, shadowCascadeLevels, cascadeTexture);
+			}
+		}
+
+		// Restore original view matrix
+		view = origView;
+
+		// Unbind reflection framebuffer
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+		// Reset viewport to window size
+		int width, height;
+		glfwGetFramebufferSize(glfwGetCurrentContext(), &width, &height);
+		glViewport(0, 0, width, height);
+	}
+
+	glm::mat4 makeReflectionMatrix(const glm::vec4& plane) {
+		float a = plane.x;
+		float b = plane.y;
+		float c = plane.z;
+		float d = plane.w;
+
+		return glm::mat4(
+			1 - 2 * a * a, -2 * a * b, -2 * a * c, -2 * a * d,
+			-2 * b * a, 1 - 2 * b * b, -2 * b * c, -2 * b * d,
+			-2 * c * a, -2 * c * b, 1 - 2 * c * c, -2 * c * d,
+			0, 0, 0, 1
+		);
+	}
+
+
+	void renderloop(const glm::mat4& projectedLightSpaceMatrix, std::vector<float>& shadowCascadeLevels,
+		const unsigned int cascadeTexture) override
+	{
+		// First render the scene reflection to texture
+		renderReflection(projectedLightSpaceMatrix, shadowCascadeLevels, cascadeTexture);
+
+		// Now render the cube with reflection texture
+		glUseProgram(program);
+
+		// Bind reflection texture
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, reflectionTexture);
+		glUniform1i(glGetUniformLocation(program, "reflectionTexture"), 0);
+
+		// Set matrices
+		glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
+		model = glm::scale(model, glm::vec3(scaleX, scaleY, scaleZ));
+		glUniformMatrix4fv(glGetUniformLocation(program, "model"), 1, GL_FALSE, glm::value_ptr(model));
+		glUniformMatrix4fv(glGetUniformLocation(program, "view"), 1, GL_FALSE, glm::value_ptr(view));
+		glUniformMatrix4fv(glGetUniformLocation(program, "projection"), 1, GL_FALSE, glm::value_ptr(projection));
+
+		// Pass camera position
+		glUniform3fv(glGetUniformLocation(program, "viewPos"), 1, glm::value_ptr(camera.Position));
+
+		// Draw black faces first
+		glDisable(GL_BLEND);
+		glEnable(GL_DEPTH_TEST);
+		glBindVertexArray(vertexArray);
+
+		// Back face
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 0); // 0 = not reflective, use black
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// Front face
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 0);
+		glDrawArrays(GL_TRIANGLES, 6, 6);
+
+		// Left face
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 0);
+		glDrawArrays(GL_TRIANGLES, 12, 6);
+
+		// Bottom face
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 0);
+		glDrawArrays(GL_TRIANGLES, 24, 6);
+
+		// Top face
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 0);
+		glDrawArrays(GL_TRIANGLES, 30, 6);
+
+		// Now draw the reflective face with the reflection texture
+		glUniform1i(glGetUniformLocation(program, "isReflective"), 1); // 1 = reflective
+		glDrawArrays(GL_TRIANGLES, 18, 6); // Right face
+
+		glBindVertexArray(0);
+	}
+
+	// Position controls
+	void setPosition(float newX, float newY, float newZ) {
+		x = newX;
+		y = newY;
+		z = newZ;
+	}
+
+	// Scale controls
+	void setScale(float newScaleX, float newScaleY, float newScaleZ) {
+		scaleX = newScaleX;
+		scaleY = newScaleY;
+		scaleZ = newScaleZ;
+	}
+
+	// Set scene objects that should be reflected
+	void setSceneObjects(std::vector<std::unique_ptr<Objects>>* objects) {
+		sceneObjects = objects;
+	}
+
+	~ReflectiveCube() {
+		// Clean up resources
+		glDeleteFramebuffers(1, &reflectionFBO);
+		glDeleteTextures(1, &reflectionTexture);
+		glDeleteRenderbuffers(1, &reflectionDepth);
 	}
 };
 
